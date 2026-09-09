@@ -110,6 +110,15 @@ const CURRENCY = process.env.PRICING_CURRENCY || 'EUR';
 const SUPPORT_INVITE = process.env.SUPPORT_INVITE_URL || 'https://discord.gg/zfzDHKcWDx';
 const PRICING_PAGE_URL = process.env.PRICING_PAGE_URL || 'https://eselbande.com/fahrstuhl/pages/premium-info.php';
 
+// Premium ist seit dem EselTokens-Umbau nur noch mit Tokens kaufbar, kein Direkt-EUR-Kauf
+// mehr -- diese Zahlen muessen mit eseltokens' src/lib/premiumCatalog.js synchron bleiben
+// (dort ist die eigentliche Quelle der Wahrheit fuers Einloesen selbst).
+const TOKEN_PRICES = {
+    basic: Number(process.env.TOKEN_PRICE_BASIC) || 3000,
+    pro: Number(process.env.TOKEN_PRICE_PRO) || 6000,
+};
+const ESELTOKENS_PREMIUM_URL = process.env.ESELTOKENS_PREMIUM_URL || 'https://eselbande.com/eseltokens/premium';
+
 /** Resolve a tier object from the two booleans the bot passes around. */
 function tierFor(isPremium, isPro) {
     if (isPro) return TIERS.pro;
@@ -190,6 +199,8 @@ module.exports = {
     CURRENCY,
     SUPPORT_INVITE,
     PRICING_PAGE_URL,
+    TOKEN_PRICES,
+    ESELTOKENS_PREMIUM_URL,
     tierFor,
     formatPrice,
     formatDuration,

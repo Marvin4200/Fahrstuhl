@@ -91,6 +91,15 @@ if (!defined('PRICING_LOADED')) {
     ];
 
     $GLOBALS['PRICING_SUPPORT_INVITE'] = getenv('SUPPORT_INVITE_URL') ?: 'https://discord.gg/zfzDHKcWDx';
+
+    // Premium ist seit dem EselTokens-Umbau nur noch mit Tokens kaufbar, kein Echtgeld-
+    // Direktkauf mehr -- muss mit utils/pricing.js und eseltokens' premiumCatalog.js
+    // synchron bleiben.
+    $GLOBALS['PRICING_TOKEN_PRICES'] = [
+        'basic' => (int)pricingNum('TOKEN_PRICE_BASIC', 3000),
+        'pro'   => (int)pricingNum('TOKEN_PRICE_PRO', 6000),
+    ];
+    $GLOBALS['PRICING_ESELTOKENS_URL'] = getenv('ESELTOKENS_PREMIUM_URL') ?: 'https://eselbande.com/eseltokens/premium';
 }
 
 if (!function_exists('pricingTier')) {

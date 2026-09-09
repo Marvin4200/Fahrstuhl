@@ -754,20 +754,18 @@ async function handleInteraction(interaction, dependencies) {
                 .addFields(
                     {
                         name: `${PRICING.TIERS.basic.emoji} ${PRICING.TIERS.basic.label}`,
-                        value: `${PRICING.formatPrice(PRICING.TIERS.basic.priceMonthly)}/Monat `
-                             + `(oder ${PRICING.formatPrice(PRICING.TIERS.basic.priceLifetime)} einmalig)\n`
+                        value: `${PRICING.TOKEN_PRICES.basic.toLocaleString('de-DE')} EselTokens\n`
                              + `${PRICING.cooldownSavingPercent('basic')}% kürzere Cooldowns, Notifications, Badge`,
                         inline: true,
                     },
                     {
                         name: `${PRICING.TIERS.pro.emoji} ${PRICING.TIERS.pro.label}`,
-                        value: `${PRICING.formatPrice(PRICING.TIERS.pro.priceMonthly)}/Monat `
-                             + `(oder ${PRICING.formatPrice(PRICING.TIERS.pro.priceLifetime)} einmalig)\n`
+                        value: `${PRICING.TOKEN_PRICES.pro.toLocaleString('de-DE')} EselTokens\n`
                              + `Alles aus Premium + Custom Messages, Bonus-Shields`,
                         inline: true,
                     }
                 )
-                .setFooter({ text: 'Direkt online kaufen — sofort freigeschaltet.' });
+                .setFooter({ text: 'Kein Echtgeld-Kauf mehr — nur mit EselTokens freischaltbar. Tokens gibt es gratis durchs Spielen oder per Kauf auf eselbande.com/eseltokens.' });
 
             return safeReply(interaction, {
                 embeds: [upgradeEmbed],
@@ -777,9 +775,9 @@ async function handleInteraction(interaction, dependencies) {
                         components: [
                             {
                                 type: 2,
-                                label: '💎 Premium kaufen',
+                                label: '🪙 Mit EselTokens freischalten',
                                 style: 5,
-                                url: PRICING.PRICING_PAGE_URL
+                                url: PRICING.ESELTOKENS_PREMIUM_URL
                             },
                             {
                                 type: 2,

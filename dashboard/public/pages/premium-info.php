@@ -30,14 +30,9 @@ $freeTier  = pricingTier('free');
 $basicTier = pricingTier('basic');
 $proTier   = pricingTier('pro');
 $supportUrl = $GLOBALS['PRICING_SUPPORT_INVITE'];
-$hasCheckout = (bool)($GLOBALS['PRICING_CHECKOUT']['basicMonthly'] ?? null);
+$tokenPrices = $GLOBALS['PRICING_TOKEN_PRICES'];
+$eselTokensUrl = $GLOBALS['PRICING_ESELTOKENS_URL'];
 $loginUrl   = BASE_URL . '/index.php';
-
-/** Buy button: real checkout when configured, login first when logged out. */
-function premiumBuyUrl($tierKey, $interval, $isLoggedIn, $userId, $loginUrl) {
-    if (!$isLoggedIn) return $loginUrl;
-    return pricingCheckoutUrl($tierKey, $interval, $userId);
-}
 ?>
 <?php require_once __DIR__ . '/../includes/header.php'; ?>
 <?php require_once __DIR__ . '/../includes/sidebar.php'; ?>
@@ -132,8 +127,8 @@ function premiumBuyUrl($tierKey, $interval, $isLoggedIn, $userId, $loginUrl) {
     <div class="plan-card featured">
         <div>
             <div class="plan-name">💎 Premium <span class="badge-featured">Popular</span></div>
-            <div class="plan-price"><?= esc(pricingFormat($basicTier['priceMonthly'])) ?> <span>/ Monat</span></div>
-            <div class="plan-lifetime">oder <strong><?= esc(pricingFormat($basicTier['priceLifetime'])) ?></strong> einmalig — läuft nie ab</div>
+            <div class="plan-price">🪙 <?= esc(number_format($tokenPrices['basic'], 0, ',', '.')) ?></div>
+            <div class="plan-lifetime">EselTokens — kein Echtgeld-Kauf mehr</div>
         </div>
         <ul class="feature-list">
             <li class="included"><span class="icon">✅</span> Alles aus Free</li>
@@ -155,22 +150,17 @@ function premiumBuyUrl($tierKey, $interval, $isLoggedIn, $userId, $loginUrl) {
             <a href="<?= esc($supportUrl) ?>" target="_blank" rel="noopener" class="btn-buy btn-outline">💬 Support</a>
         <?php elseif ($isPremium): ?>
             <span class="btn-buy btn-gold" style="cursor:default;">✅ Aktiv (noch <?= (int)$daysLeft ?> Tage)</span>
-            <a href="<?= esc(premiumBuyUrl('basic', 'monthly', $isLoggedIn, $userId, $loginUrl)) ?>" class="btn-buy btn-outline">🔄 Verlängern</a>
+            <a href="<?= esc($eselTokensUrl) ?>" target="_blank" rel="noopener" class="btn-buy btn-outline">🔄 Verlängern mit Tokens</a>
         <?php else: ?>
-            <a href="<?= esc(premiumBuyUrl('basic', 'monthly', $isLoggedIn, $userId, $loginUrl)) ?>" class="btn-buy btn-gold">
-                <?= $isLoggedIn ? '💎 Monatlich holen' : '💎 Mit Discord anmelden & kaufen' ?>
-            </a>
-            <?php if ($isLoggedIn): ?>
-                <a href="<?= esc(premiumBuyUrl('basic', 'lifetime', $isLoggedIn, $userId, $loginUrl)) ?>" class="btn-buy btn-outline">♾️ Lifetime <?= esc(pricingFormat($basicTier['priceLifetime'])) ?></a>
-            <?php endif; ?>
+            <a href="<?= esc($eselTokensUrl) ?>" target="_blank" rel="noopener" class="btn-buy btn-gold">🪙 Mit EselTokens freischalten</a>
         <?php endif; ?>
     </div>
 
     <div class="plan-card">
         <div>
             <div class="plan-name">👑 Pro</div>
-            <div class="plan-price"><?= esc(pricingFormat($proTier['priceMonthly'])) ?> <span>/ Monat</span></div>
-            <div class="plan-lifetime">oder <strong><?= esc(pricingFormat($proTier['priceLifetime'])) ?></strong> einmalig — läuft nie ab</div>
+            <div class="plan-price">🪙 <?= esc(number_format($tokenPrices['pro'], 0, ',', '.')) ?></div>
+            <div class="plan-lifetime">EselTokens — kein Echtgeld-Kauf mehr</div>
         </div>
         <ul class="feature-list">
             <li class="included"><span class="icon">✅</span> Alles aus Premium</li>
@@ -188,14 +178,9 @@ function premiumBuyUrl($tierKey, $interval, $isLoggedIn, $userId, $loginUrl) {
         </ul>
         <?php if ($isPro): ?>
             <span class="btn-buy btn-gold" style="cursor:default;">👑 Aktiv (noch <?= (int)$daysLeft ?> Tage)</span>
-            <a href="<?= esc(premiumBuyUrl('pro', 'monthly', $isLoggedIn, $userId, $loginUrl)) ?>" class="btn-buy btn-outline">🔄 Verlängern</a>
+            <a href="<?= esc($eselTokensUrl) ?>" target="_blank" rel="noopener" class="btn-buy btn-outline">🔄 Verlängern mit Tokens</a>
         <?php else: ?>
-            <a href="<?= esc(premiumBuyUrl('pro', 'monthly', $isLoggedIn, $userId, $loginUrl)) ?>" class="btn-buy btn-gold">
-                <?= $isLoggedIn ? '👑 Monatlich holen' : '👑 Mit Discord anmelden & kaufen' ?>
-            </a>
-            <?php if ($isLoggedIn): ?>
-                <a href="<?= esc(premiumBuyUrl('pro', 'lifetime', $isLoggedIn, $userId, $loginUrl)) ?>" class="btn-buy btn-outline">♾️ Lifetime <?= esc(pricingFormat($proTier['priceLifetime'])) ?></a>
-            <?php endif; ?>
+            <a href="<?= esc($eselTokensUrl) ?>" target="_blank" rel="noopener" class="btn-buy btn-gold">🪙 Mit EselTokens freischalten</a>
         <?php endif; ?>
     </div>
 </div>
@@ -243,32 +228,21 @@ function premiumBuyUrl($tierKey, $interval, $isLoggedIn, $userId, $loginUrl) {
 <!-- FAQ -->
 <div class="faq-section">
     <h2>❓ Häufige Fragen</h2>
-    <?php if ($hasCheckout): ?>
     <div class="faq-item">
         <div class="q">Wie kaufe ich Premium?</div>
-        <div class="a">Über <a href="https://shop.eselbande.com" target="_blank" rel="noopener">shop.eselbande.com</a> — dort mit Discord anmelden und bezahlen. Die Freischaltung passiert automatisch, direkt nach der Zahlung — du bekommst eine DM vom Bot.</div>
+        <div class="a">Premium kannst du nur noch mit <strong>EselTokens</strong> freischalten, kein Direktkauf mit Echtgeld mehr. Auf <a href="<?= esc($eselTokensUrl) ?>" target="_blank" rel="noopener">eselbande.com/eseltokens</a> gegen Tokens eintauschen — sofort danach ist Premium aktiv.</div>
     </div>
     <div class="faq-item">
-        <div class="q">Welche Zahlungsmethoden gibt es?</div>
-        <div class="a">Kreditkarte, PayPal, Apple&nbsp;Pay und weitere — je nachdem, was in deinem Land verfügbar ist. Die Zahlung läuft über Paddle als unseren Merchant of Record, wir sehen deine Zahlungsdaten nie.</div>
-    </div>
-    <?php else: ?>
-    <div class="faq-item">
-        <div class="q">Wie kaufe ich Premium?</div>
-        <div class="a">Der Online-Checkout ist gerade nicht aktiv. Tritt so lange unserem Support-Server bei und schreib uns — wir schalten dich manuell frei.</div>
-    </div>
-    <?php endif; ?>
-    <div class="faq-item">
-        <div class="q">Monatlich oder Lifetime — was ist der Unterschied?</div>
-        <div class="a">Monatlich läuft nach 30 Tagen aus und wird nicht automatisch abgebucht — es ist kein Abo, du entscheidest jedes Mal neu. Lifetime zahlst du einmal und behältst den Plan dauerhaft.</div>
+        <div class="q">Wie komme ich an EselTokens?</div>
+        <div class="a">Kostenlos durchs Spielen (Crash, Blackjack, Jackpot, Coinflip, Daily-Bonus, Giveaways) oder falls es schneller gehen soll: gegen Echtgeld auf <a href="<?= esc($eselTokensUrl) ?>" target="_blank" rel="noopener">eselbande.com/eseltokens</a> kaufen.</div>
     </div>
     <div class="faq-item">
-        <div class="q">Was passiert, wenn ich verlängere, bevor mein Plan abläuft?</div>
+        <div class="q">Was passiert, wenn ich erneut freischalte, bevor mein Plan abläuft?</div>
         <div class="a">Die neuen Tage werden auf deine Restlaufzeit <strong>draufgerechnet</strong>. Du verlierst nichts, wenn du früh verlängerst.</div>
     </div>
     <div class="faq-item">
         <div class="q">Kann ich kündigen?</div>
-        <div class="a">Es gibt nichts zu kündigen — es wird nie automatisch abgebucht. Der Plan läuft einfach aus, wenn du ihn nicht verlängerst.</div>
+        <div class="a">Es gibt nichts zu kündigen — es wird nie automatisch abgebucht. Der Plan läuft einfach aus, wenn du ihn nicht erneut mit Tokens verlängerst.</div>
     </div>
     <div class="faq-item">
         <div class="q">Was passiert, wenn Premium abläuft?</div>

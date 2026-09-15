@@ -148,7 +148,7 @@ $commandsUsed = firstPositiveNumber(
     $system['analytics']['totalExecutions'] ?? null,
     $stats['totalTrolls'] ?? null
 );
-$topCommand = $stats['topCommand'] ?? $stats['top_command'] ?? $system['analytics']['topCommand'] ?? 'ticket';
+$topCommand = $stats['topCommand'] ?? $stats['top_command'] ?? $system['analytics']['topCommand'] ?? 'elevator';
 $authUrl = 'https://discord.com/api/oauth2/authorize?' . http_build_query([
     'client_id' => $discord_client_id,
     'redirect_uri' => $discord_redirect_uri,
@@ -164,11 +164,11 @@ $inviteUrl = 'https://discord.com/oauth2/authorize?' . http_build_query([
 $supportUrl = 'https://discord.gg/zfzDHKcWDx';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fahrstuhl Bot - Discord Bot Dashboard</title>
+    <title>Fahrstuhl Bot - Der Fun-Bot der Eselbande</title>
     <style>
         :root {
             --bg: #0b0f16;
@@ -633,16 +633,16 @@ $supportUrl = 'https://discord.gg/zfzDHKcWDx';
 </head>
 <body>
     <header class="topbar">
-        <a class="brand" href="<?= BASE_URL ?>/index.php" aria-label="Fahrstuhl Bot home">
+        <a class="brand" href="<?= BASE_URL ?>/index.php" aria-label="Fahrstuhl Bot Startseite">
             <span class="brand-mark">F</span>
             <span>Fahrstuhl Bot</span>
         </a>
-        <nav class="nav" aria-label="Primary navigation">
+        <nav class="nav" aria-label="Hauptnavigation">
             <a href="#features">Features</a>
-            <a href="#plugins">Plugins</a>
+            <a href="#plugins">Highlights</a>
             <a href="#dashboard">Dashboard</a>
-            <a href="<?= BASE_URL ?>/pages/stats.php">Stats</a>
-            <a href="<?= esc($inviteUrl) ?>" class="nav-invite">Add Bot</a>
+            <a href="<?= BASE_URL ?>/pages/stats.php">Statistiken</a>
+            <a href="<?= esc($inviteUrl) ?>" class="nav-invite">Bot hinzufügen</a>
             <a href="<?= esc($authUrl) ?>" class="nav-cta">Login</a>
         </nav>
     </header>
@@ -650,130 +650,130 @@ $supportUrl = 'https://discord.gg/zfzDHKcWDx';
     <main>
         <section class="hero">
             <div class="hero-copy">
-                <div class="eyebrow"><span class="pulse"></span> Discord dashboard for serious servers</div>
+                <div class="eyebrow"><span class="pulse"></span> Der Fun-Bot der Eselbande</div>
                 <h1>Fahrstuhl Bot</h1>
-                <p class="hero-sub">All-in-one Discord automation with a fast web dashboard: tickets, moderation, leveling, reaction roles, rewards, welcome flows, logging and server tools in one place.</p>
+                <p class="hero-sub">Troll-Effekte wie Elevator und Ghost, eine eigene Shield-Wirtschaft und tägliche Rewards — alles bequem im Web-Dashboard einstellbar, ganz ohne Befehle auswendig zu lernen.</p>
                 <div class="hero-proof">
-                    <span class="proof-pill">Ticket workflows</span>
-                    <span class="proof-pill">Leveling</span>
-                    <span class="proof-pill">Reaction roles</span>
-                    <span class="proof-pill">Moderation logs</span>
+                    <span class="proof-pill">Elevator & Ghost</span>
+                    <span class="proof-pill">Shields</span>
+                    <span class="proof-pill">Tägliche Rewards</span>
+                    <span class="proof-pill">Premium-Trolling</span>
                 </div>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="<?= esc($authUrl) ?>">Login with Discord</a>
-                    <a class="btn btn-secondary" href="<?= esc($inviteUrl) ?>">Add to Server</a>
-                    <a class="btn btn-secondary" href="<?= esc($supportUrl) ?>">Support Server</a>
+                    <a class="btn btn-primary" href="<?= esc($authUrl) ?>">Mit Discord einloggen</a>
+                    <a class="btn btn-secondary" href="<?= esc($inviteUrl) ?>">Zum Server hinzufügen</a>
+                    <a class="btn btn-secondary" href="<?= esc($supportUrl) ?>">Support-Server</a>
                 </div>
-                <div class="hero-stats" aria-label="Live bot stats">
-                    <div class="stat"><strong><?= formatNum($servers) ?></strong><span>Servers</span></div>
-                    <div class="stat"><strong><?= formatNum($users) ?></strong><span>Users</span></div>
-                    <div class="stat"><strong>/<?= esc($topCommand) ?></strong><span>Top Command</span></div>
+                <div class="hero-stats" aria-label="Live-Bot-Statistiken">
+                    <div class="stat"><strong><?= formatNum($servers) ?></strong><span>Server</span></div>
+                    <div class="stat"><strong><?= formatNum($users) ?></strong><span>Nutzer</span></div>
+                    <div class="stat"><strong>/<?= esc($topCommand) ?></strong><span>Top-Befehl</span></div>
                 </div>
             </div>
-            <aside class="hero-console" aria-label="Live operations preview">
+            <aside class="hero-console" aria-label="Live-Vorschau">
                 <div class="console-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
                 <div class="console-body">
-                    <div class="console-line">tickets.panel <span>ready</span></div>
-                    <div class="console-line">moderation.cases <span>synced</span></div>
-                    <div class="console-line">leveling.roles <span>active</span></div>
+                    <div class="console-line">elevator.trigger <span>ready</span></div>
+                    <div class="console-line">shield.economy <span>active</span></div>
+                    <div class="console-line">reward.claim <span>synced</span></div>
                     <div class="console-line">commands.used <span><?= formatNum($commandsUsed) ?></span></div>
                 </div>
             </aside>
         </section>
 
-        <section class="trust-strip" aria-label="Fahrstuhl strengths">
-            <div class="trust-item"><b>Dashboard first</b><span>No messy setup chains. Configure the server visually.</span></div>
-            <div class="trust-item"><b>Built for staff</b><span>Tickets, logs and notes are designed for repeated daily use.</span></div>
-            <div class="trust-item"><b>Community growth</b><span>Leveling, rewards and role flows keep members active.</span></div>
-            <div class="trust-item"><b>Live operations</b><span>Status, analytics and module controls stay one click away.</span></div>
+        <section class="trust-strip" aria-label="Fahrstuhl Staerken">
+            <div class="trust-item"><b>Sofort startklar</b><span>Kein kompliziertes Setup — einfach einladen und loslegen.</span></div>
+            <div class="trust-item"><b>Für Trolle gemacht</b><span>Elevator, Ghost, Mirror & Co. sorgen für Chaos mit Stil.</span></div>
+            <div class="trust-item"><b>Eigene Wirtschaft</b><span>Shields verdienen, ausgeben und die Rangliste erklimmen.</span></div>
+            <div class="trust-item"><b>Alles live steuerbar</b><span>Cooldowns, Farben und Ziele direkt im Dashboard einstellen.</span></div>
         </section>
 
         <section class="band" id="features">
             <div class="section-head">
-                <h2>Everything your Discord needs.</h2>
-                <p>Built around the same dashboard-first idea that made bots like MEE6 popular, but tuned for Fahrstuhl: cleaner control, faster setup, stronger ticket workflows.</p>
+                <h2>Alles für ordentliches Chaos.</h2>
+                <p>Fahrstuhl dreht sich um eine Sache: deinen Server nie langweilig werden lassen — mit Troll-Effekten, einer eigenen Wirtschaft und Belohnungen fürs Dabeisein.</p>
             </div>
             <div class="feature-grid">
                 <article class="feature">
-                    <div><b>Ticket Center</b><p>Panels, type dropdowns, intake forms, staff claiming, priority lanes, transcripts, feedback and SLA tracking.</p></div>
-                    <span class="feature-tag">Support</span>
+                    <div><b>Troll-Effekte</b><p>Elevator, Ghost, Mirror, Mute und Deafen — einzeln oder als Preset kombiniert, direkt gegen ein Mitglied deiner Wahl.</p></div>
+                    <span class="feature-tag">Fun</span>
                 </article>
                 <article class="feature">
-                    <div><b>Moderation Suite</b><p>Warnings, timeouts, kicks, bans, case history, automod controls and audit-ready server logs.</p></div>
-                    <span class="feature-tag">Safety</span>
+                    <div><b>Shield-Wirtschaft</b><p>Shields verdienen, gegen andere einsetzen und in der Server-Rangliste aufsteigen.</p></div>
+                    <span class="feature-tag">Wirtschaft</span>
                 </article>
                 <article class="feature">
-                    <div><b>Engagement Tools</b><p>Leveling, rewards, ranks, shields, welcome messages and reaction roles for active communities.</p></div>
-                    <span class="feature-tag">Growth</span>
+                    <div><b>Rewards</b><p>Tägliche, Voice- und Promo-Claims bringen kontinuierlich neue Shields — einfach per Befehl abholen.</p></div>
+                    <span class="feature-tag">Belohnung</span>
                 </article>
                 <article class="feature">
-                    <div><b>Live Dashboard</b><p>Guild selection, module switches, analytics, bot health, logs and server configuration without command spam.</p></div>
-                    <span class="feature-tag">Control</span>
+                    <div><b>Live-Dashboard</b><p>Server auswählen, Cooldowns und Ziele einstellen, Bot-Status im Blick — ganz ohne Befehls-Spam im Chat.</p></div>
+                    <span class="feature-tag">Kontrolle</span>
                 </article>
             </div>
         </section>
 
         <section class="band alt" id="plugins">
             <div class="section-head">
-                <h2>Powerful plugins. One bot.</h2>
-                <p>Give server owners the MEE6-style overview they expect, with Fahrstuhl's own ticket, moderation and fun systems underneath.</p>
+                <h2>Fahrstuhls Kern-Features.</h2>
+                <p>Wenige Systeme, dafür richtig ausgearbeitet — Fahrstuhl bleibt bewusst der Bot fürs Troll-Erlebnis, nicht der zehnte Allround-Bot.</p>
             </div>
             <div class="plugin-grid">
                 <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">T</span><span class="plugin-state">Advanced</span></div>
-                    <h3>Tickets</h3>
-                    <p>Panel builder, SLA, staff notes, transcripts, ticket feedback and per-ticket user access.</p>
+                    <div class="plugin-top"><span class="plugin-icon">E</span><span class="plugin-state">Klassiker</span></div>
+                    <h3>Elevator & Ghost</h3>
+                    <p>Die bekanntesten Troll-Effekte — ein Mitglied scheinbar in einen Fahrstuhl schicken oder unsichtbar mithören lassen.</p>
                 </article>
                 <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">M</span><span class="plugin-state">Ready</span></div>
-                    <h3>Moderation</h3>
-                    <p>Warns, timeouts, bans, kicks, history and audit logs with a dashboard view.</p>
+                    <div class="plugin-top"><span class="plugin-icon">M</span><span class="plugin-state">Vielseitig</span></div>
+                    <h3>Mirror, Mute & Deafen</h3>
+                    <p>Weitere Voice-Effekte für noch mehr Verwirrung im Sprachkanal.</p>
                 </article>
                 <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">L</span><span class="plugin-state">Live</span></div>
-                    <h3>Leveling</h3>
-                    <p>XP, ranks, leaderboards, level roles and server-specific leveling controls.</p>
+                    <div class="plugin-top"><span class="plugin-icon">P</span><span class="plugin-state">Schnell</span></div>
+                    <h3>Presets</h3>
+                    <p>Mehrere Effekte als eine gespeicherte Kombination auf Knopfdruck auslösen.</p>
                 </article>
                 <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">R</span><span class="plugin-state">Flexible</span></div>
-                    <h3>Reaction Roles</h3>
-                    <p>Self-serve roles with buttons, menus and clean role/channel selection.</p>
+                    <div class="plugin-top"><span class="plugin-icon">S</span><span class="plugin-state">Aktiv</span></div>
+                    <h3>Shields</h3>
+                    <p>Die Währung der Eselbande — verdienen, einsetzen, in der Rangliste aufsteigen.</p>
                 </article>
                 <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">W</span><span class="plugin-state">Polished</span></div>
-                    <h3>Welcome</h3>
-                    <p>Welcome and goodbye flows with channel targeting, templates and test sends.</p>
+                    <div class="plugin-top"><span class="plugin-icon">R</span><span class="plugin-state">Täglich</span></div>
+                    <h3>Rewards</h3>
+                    <p>Daily-, Voice- und Promo-Claims sorgen für stetigen Nachschub an Shields.</p>
                 </article>
                 <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">F</span><span class="plugin-state">Unique</span></div>
-                    <h3>Fun & Rewards</h3>
-                    <p>Shields, rewards, troll tools and premium features for the Fahrstuhl identity.</p>
+                    <div class="plugin-top"><span class="plugin-icon">F</span><span class="plugin-state">Premium</span></div>
+                    <h3>Fahrstuhl Premium</h3>
+                    <p>Schnellere Cooldowns, eigene Trollnachricht und -farbe sowie mehr mögliche Ziele.</p>
                 </article>
             </div>
         </section>
 
         <section class="band" id="dashboard">
             <div class="section-head">
-                <h2>Plugin-style control.</h2>
-                <p>Login, pick a server once, tune the modules, send panels, and let the bot handle the Discord-side work.</p>
+                <h2>Alles auf einen Blick steuern.</h2>
+                <p>Einloggen, deinen Server auswählen, Cooldowns und Ziele einstellen — den Rest übernimmt der Bot.</p>
             </div>
             <div class="workflow">
                 <div class="workflow-panel">
-                    <h3>Server modules</h3>
+                    <h3>Fun-Module</h3>
                     <div class="rows">
-                        <div class="row"><span class="badge">Enabled</span><strong>Tickets</strong><span>Panel live</span></div>
-                        <div class="row"><span class="badge">Enabled</span><strong>Leveling</strong><span>Roles synced</span></div>
-                        <div class="row"><span class="badge">Ready</span><strong>Reaction Roles</strong><span>Menus + Buttons</span></div>
-                        <div class="row"><span class="badge">Live</span><strong>Logging</strong><span>Audit stream</span></div>
+                        <div class="row"><span class="badge">Aktiv</span><strong>Troll-Effekte</strong><span>Elevator, Ghost & Co.</span></div>
+                        <div class="row"><span class="badge">Aktiv</span><strong>Shields</strong><span>Wirtschaft läuft</span></div>
+                        <div class="row"><span class="badge">Bereit</span><strong>Rewards</strong><span>Daily, Voice, Promo</span></div>
+                        <div class="row"><span class="badge">Premium</span><strong>Trollnachricht & -farbe</strong><span>Individualisierbar</span></div>
                     </div>
                 </div>
                 <div class="workflow-panel">
-                    <h3>Operations</h3>
+                    <h3>Betrieb</h3>
                     <div class="rows">
-                        <div class="row"><span class="badge">SLA</span><strong>Overdue tickets</strong><span>Auto flagged</span></div>
-                        <div class="row"><span class="badge">Staff</span><strong>Internal notes</strong><span>Archived</span></div>
-                        <div class="row"><span class="badge">Users</span><strong>Feedback rating</strong><span>Tracked</span></div>
-                        <div class="row"><span class="badge">Health</span><strong>Bot status</strong><span>Real time</span></div>
+                        <div class="row"><span class="badge">Presets</span><strong>Effekt-Kombos</strong><span>Auf Knopfdruck</span></div>
+                        <div class="row"><span class="badge">Ziele</span><strong>Wer trollbar ist</strong><span>Frei einstellbar</span></div>
+                        <div class="row"><span class="badge">Cooldowns</span><strong>Premium schneller</strong><span>Konfigurierbar</span></div>
+                        <div class="row"><span class="badge">Health</span><strong>Bot-Status</strong><span>Live</span></div>
                     </div>
                 </div>
             </div>
@@ -781,36 +781,36 @@ $supportUrl = 'https://discord.gg/zfzDHKcWDx';
 
         <section class="band alt">
             <div class="section-head">
-                <h2>Setup in minutes.</h2>
-                <p>The landing page should make the promise simple: invite, login, configure. Fahrstuhl handles the boring Discord work after that.</p>
+                <h2>In wenigen Minuten startklar.</h2>
+                <p>Einladen, einloggen, loslegen — Fahrstuhl übernimmt den Rest.</p>
             </div>
             <div class="steps">
-                <article class="step"><span class="step-number">1</span><h3>Add Fahrstuhl</h3><p>Invite the bot with the right permissions and slash commands enabled.</p></article>
-                <article class="step"><span class="step-number">2</span><h3>Pick your server</h3><p>Login with Discord and select the guild once in the dashboard portal.</p></article>
-                <article class="step"><span class="step-number">3</span><h3>Enable modules</h3><p>Turn on tickets, leveling, logging and role tools without typing setup commands.</p></article>
+                <article class="step"><span class="step-number">1</span><h3>Fahrstuhl hinzufügen</h3><p>Den Bot mit den nötigen Berechtigungen und Slash-Commands einladen.</p></article>
+                <article class="step"><span class="step-number">2</span><h3>Server auswählen</h3><p>Mit Discord einloggen und den Server einmal im Dashboard-Portal auswählen.</p></article>
+                <article class="step"><span class="step-number">3</span><h3>Loslegen</h3><p>Troll-Ziele festlegen, Cooldowns einstellen und die ersten Shields verdienen.</p></article>
             </div>
         </section>
 
         <section class="band">
             <div class="section-head">
-                <h2>Why server owners switch.</h2>
-                <p>A strong landing page needs contrast. This section makes Fahrstuhl feel like a full bot platform, not a single trick tool.</p>
+                <h2>Warum Server-Owner Fahrstuhl lieben.</h2>
+                <p>Kein Allround-Bot, der alles ein bisschen macht — sondern einer, der Troll-Erlebnis und Community-Wirtschaft richtig gut macht.</p>
             </div>
             <div class="compare">
                 <div class="compare-card">
-                    <h3>For admins</h3>
+                    <h3>Für Admins</h3>
                     <div class="check-list">
-                        <div><span class="check">✓</span><span>One dashboard for modules, logs, analytics and setup.</span></div>
-                        <div><span class="check">✓</span><span>Guild selection persists across pages.</span></div>
-                        <div><span class="check">✓</span><span>Ticket metrics and staff workflows are visible instantly.</span></div>
+                        <div><span class="check">✓</span><span>Ein Dashboard für alle Einstellungen und den Bot-Status.</span></div>
+                        <div><span class="check">✓</span><span>Serverauswahl bleibt über alle Seiten hinweg erhalten.</span></div>
+                        <div><span class="check">✓</span><span>Troll-Ziele und Cooldowns sofort einsehbar und anpassbar.</span></div>
                     </div>
                 </div>
                 <div class="compare-card">
-                    <h3>For communities</h3>
+                    <h3>Für die Community</h3>
                     <div class="check-list">
-                        <div><span class="check">✓</span><span>Cleaner support channels and faster staff responses.</span></div>
-                        <div><span class="check">✓</span><span>Leveling, rewards and roles make activity feel worthwhile.</span></div>
-                        <div><span class="check">✓</span><span>Fun Fahrstuhl features keep the bot memorable.</span></div>
+                        <div><span class="check">✓</span><span>Elevator, Ghost & Co. sorgen für Gesprächsstoff im Server.</span></div>
+                        <div><span class="check">✓</span><span>Shields und Rewards machen Aktivität spürbar wertvoll.</span></div>
+                        <div><span class="check">✓</span><span>Premium schaltet schnellere Cooldowns und mehr Individualisierung frei.</span></div>
                     </div>
                 </div>
             </div>
@@ -818,11 +818,11 @@ $supportUrl = 'https://discord.gg/zfzDHKcWDx';
 
         <section class="final-cta">
             <div>
-                <h2>Run your server from one dashboard.</h2>
-                <p>Connect Discord, select your guild, and turn Fahrstuhl into the command center for your community.</p>
+                <h2>Bring Chaos in deinen Server.</h2>
+                <p>Mit Discord verbinden, deinen Server auswählen und Fahrstuhl zur Kommandozentrale für euren Trollspaß machen.</p>
                 <div class="hero-actions" style="justify-content:center;margin-bottom:0;">
-                    <a class="btn btn-primary" href="<?= esc($authUrl) ?>">Open Dashboard</a>
-                    <a class="btn btn-secondary" href="<?= BASE_URL ?>/pages/botinfo.php">Bot Info</a>
+                    <a class="btn btn-primary" href="<?= esc($authUrl) ?>">Dashboard öffnen</a>
+                    <a class="btn btn-secondary" href="<?= BASE_URL ?>/pages/botinfo.php">Bot-Infos</a>
                 </div>
             </div>
         </section>
@@ -831,9 +831,9 @@ $supportUrl = 'https://discord.gg/zfzDHKcWDx';
     <footer>
         <span>Fahrstuhl Bot © 2026</span>
         <span>
-            <a href="https://eselbande.com/privacy/">Privacy</a>
-            <a href="https://eselbande.com/terms/">Terms</a>
-            <a href="<?= BASE_URL ?>/pages/stats.php">Public Stats</a>
+            <a href="https://eselbande.com/privacy/">Datenschutz</a>
+            <a href="https://eselbande.com/terms/">Nutzungsbedingungen</a>
+            <a href="<?= BASE_URL ?>/pages/stats.php">Öffentliche Statistiken</a>
         </span>
     </footer>
 </body>

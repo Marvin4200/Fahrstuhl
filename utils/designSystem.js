@@ -41,13 +41,13 @@ const FOOTERS = {
 /**
  * Helper: Create a loading embed while operation is in progress
  */
-function createLoadingEmbed(title = 'Processing...', description = 'Your request is being processed...') {
+function createLoadingEmbed(title = 'Processing...', description = 'Your request is being processed...', footer = 'This message will update shortly...') {
     const { EmbedBuilder } = require('discord.js');
     return new EmbedBuilder()
         .setColor(COLORS.INFO)
         .setTitle(`${EMOJIS.LOADING} ${title}`)
         .setDescription(description)
-        .setFooter({ text: 'This message will update shortly...' });
+        .setFooter({ text: footer });
 }
 
 /**
@@ -58,7 +58,8 @@ function createLoadingEmbed(title = 'Processing...', description = 'Your request
  *   await update({ embeds: [resultEmbed] });
  */
 async function deferWithLoading(interaction, title = 'Processing...', description = 'Your request is being processed...') {
-    const loadingEmbed = createLoadingEmbed(title, description);
+    const isDe = String(interaction?.locale || '').toLowerCase().startsWith('de');
+    const loadingEmbed = createLoadingEmbed(title, description, isDe ? 'Gleich geht es los …' : 'This message will update shortly...');
     
     try {
         await interaction.deferReply({ flags: [require('discord.js').MessageFlags.Ephemeral] });

@@ -64,37 +64,24 @@ class RateLimiter {
      * Create a cool-down embed with Discord timestamp
      * Shows when user can use the command again
      */
-    getCooldownEmbed(retryAfter, commandName = null, isPremium = false, isPro = false) {
+    getCooldownEmbed(retryAfter, commandName = null, isPremium = false, isPro = false, lang = 'en') {
         const { EmbedBuilder } = require('discord.js');
+        const de = lang === 'de';
         const now = Date.now();
         const retryTime = Math.floor((now + retryAfter) / 1000);
+        const cmd = commandName ? ` \`/${commandName}\`` : '';
 
-        const color = isPro ? 0xC084FC : isPremium ? 0xFFD700 : 0xFEE75C;
-        const embed = new EmbedBuilder()
-            .setColor(color)
-            .setTitle('⏱️ Command on Cooldown')
-            .setDescription(`You need to wait before using${commandName ? ` \`/${commandName}\`` : ' this command'} again.`)
+        return new EmbedBuilder()
+            .setColor(0xFEE75C)
+            .setTitle(de ? '⏱️ Kurz warten' : '⏱️ Command on Cooldown')
+            .setDescription(de
+                ? `Du musst kurz warten, bevor du${cmd || ' diesen Befehl'} wieder nutzen kannst.`
+                : `You need to wait before using${cmd || ' this command'} again.`)
             .addFields({
-                name: 'Available again at',
+                name: de ? 'Wieder verfügbar' : 'Available again at',
                 value: `<t:${retryTime}:t> (<t:${retryTime}:R>)`,
                 inline: false
             });
-
-        const basicCd = PRICING.formatDuration(PRICING.TIERS.basic.cooldownMs);
-        const proCd = PRICING.formatDuration(PRICING.TIERS.pro.cooldownMs);
-        if (isPro) {
-            embed.addFields({ name: '👑 Pro Benefit', value: `Cooldown: nur ${proCd}`, inline: false });
-        } else if (isPremium) {
-            embed.addFields({ name: '💎 Premium Benefit', value: `Cooldown: nur ${basicCd}`, inline: false });
-        } else {
-            embed.addFields({
-                name: '💡 Tipp',
-                value: `Mit **💎 Premium** nur ${basicCd}, mit **👑 Pro** nur ${proCd} Cooldown!`,
-                inline: false,
-            });
-        }
-
-        return embed;
     }
 
     /**

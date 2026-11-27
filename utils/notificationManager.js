@@ -72,33 +72,34 @@ class NotificationManager {
     /**
      * Build notification embed for DM
      */
-    buildNotificationEmbed(trollName, guildName, description, duration = null) {
+    buildNotificationEmbed(trollName, guildName, duration = null, lang = 'en') {
+        const de = lang === 'de';
         const embed = new EmbedBuilder()
             .setColor(COLORS.WARNING)
-            .setTitle(`${EMOJIS.TROLL} You're Being Trolled!`)
-            .setDescription(`You're being trolled on **${guildName}**`)
+            .setTitle(de ? `${EMOJIS.TROLL} Du wirst getrollt!` : `${EMOJIS.TROLL} You're Being Trolled!`)
+            .setDescription(de ? `Du wirst auf **${guildName}** getrollt` : `You're being trolled on **${guildName}**`)
             .addFields({
-                name: 'Troll Type',
+                name: de ? 'Troll-Art' : 'Troll Type',
                 value: trollName,
                 inline: true
             });
 
         if (duration) {
             embed.addFields({
-                name: 'Duration',
+                name: de ? 'Dauer' : 'Duration',
                 value: duration,
                 inline: true
             });
         }
 
         embed.addFields({
-                name: '🛡️ Protection',
-                value: 'Use `/claim` to get a shield and protect yourself!',
+                name: de ? '🛡️ Schutz' : '🛡️ Protection',
+                value: de ? 'Hol dir mit `/claim` ein Shield und schütz dich!' : 'Use `/claim` to get a shield and protect yourself!',
                 inline: false
             },
             {
-                name: '🔕 Disable Notifications',
-                value: 'Use `/notifysettings` to turn off these DMs',
+                name: de ? '🔕 Benachrichtigungen aus' : '🔕 Disable Notifications',
+                value: de ? 'Mit `/notifysettings` schaltest du diese DMs ab' : 'Use `/notifysettings` to turn off these DMs',
                 inline: false
             })
             .setTimestamp();
@@ -110,7 +111,7 @@ class NotificationManager {
      * Send troll notification DM to user
      * Safe: Returns false if DM fails, doesn't throw
      */
-    async sendTrollNotification(user, trollName, guildName, duration = null) {
+    async sendTrollNotification(user, trollName, guildName, duration = null, lang = 'en') {
         try {
             // Check if user has notifications enabled
             if (!this.hasNotificationsEnabled(user.id)) {
@@ -120,7 +121,7 @@ class NotificationManager {
             // Check if user accepts DMs
             if (user.bot) return false;
 
-            const embed = this.buildNotificationEmbed(trollName, guildName, duration);
+            const embed = this.buildNotificationEmbed(trollName, guildName, duration, lang);
 
             await user.send({ embeds: [embed] }).catch(e => {
                 // User probably has DMs closed - fail silently

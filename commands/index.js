@@ -6,6 +6,9 @@ const ticketManager = require("../utils/ticketManager");
 const { parseBoolean } = require("../utils/valueParsers");
 const { version: BOT_VERSION } = require("../package.json");
 const PRICING = require("../utils/pricing");
+const { langOf, makeL } = require("../utils/i18n");
+const { buildHelpEmbeds, buildHelpButtons } = require("../utils/helpPages");
+const { localizeCommands } = require("../utils/commandLocalizations");
 
 function dashboardBaseUrl() {
     const raw = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || "https://txxle.de/bonk").trim();
@@ -684,6 +687,11 @@ async function handleInteraction(interaction, dependencies) {
         notificationManager
     } = dependencies;
 
+    // Antworten in der Discord-Sprache dessen, der den Befehl ausfuehrt (DE oder EN).
+    const lang = langOf(interaction);
+    const L = makeL(lang);
+    const dur = (ms) => PRICING.formatDuration(ms, lang);
+
     try {
         // Kontextmenues sind keine ChatInput-Commands und wuerden vom Filter
         // darunter verworfen - deshalb hier vorher abfangen.
@@ -691,7 +699,7 @@ async function handleInteraction(interaction, dependencies) {
 
         if (!interaction.isChatInputCommand()) return;
         if (!interaction.inGuild()) {
-            return safeReply(interaction, { content: "This command only works in servers." });
+            return safeReply(interaction, { content: L("Dieser Befehl funktioniert nur auf Servern.", "This command only works in servers.") });
         }
 
         // Track command execution for analytics
@@ -714,9 +722,9 @@ async function handleInteraction(interaction, dependencies) {
         blacklistManager.refresh(); // Reload from file (catches Dashboard changes)
         const blacklistEntry = blacklistManager.isBlacklisted(interaction.user.id, interaction.guildId);
         if (blacklistEntry) {
-            const reason = blacklistEntry.reason || 'You are blacklisted';
+            const reason = blacklistEntry.reason || L('Du bist gesperrt', 'You are blacklisted');
             return safeReply(interaction, {
-                content: `🚫 **You are blacklisted** - ${reason}`,
+                content: L(`🚫 **Du bist gesperrt** – ${reason}`, `🚫 **You are blacklisted** – ${reason}`),
                 flags: [MessageFlags.Ephemeral]
             });
         }
@@ -749,7 +757,7 @@ async function handleInteraction(interaction, dependencies) {
         if (cooldownCommands.has(interaction.commandName)) {
             const cooldown = rateLimiter.check(interaction.user.id, interaction.commandName, isPremiumUser, isProUser);
             if (!cooldown.ok) {
-                const cooldownEmbed = rateLimiter.getCooldownEmbed(cooldown.retryAfter, interaction.commandName, isPremiumUser, isProUser);
+                const cooldownEmbed = rateLimiter.getCooldownEmbed(cooldown.retryAfter, interaction.commandName, isPremiumUser, isProUser, lang);
                 return safeReply(interaction, {
                     embeds: [cooldownEmbed],
                     flags: [MessageFlags.Ephemeral]
@@ -762,29 +770,31 @@ async function handleInteraction(interaction, dependencies) {
 
         const buildTrollRoleNotSetEmbed = () => new EmbedBuilder()
             .setColor(0xED4245)
-            .setTitle("❌ Troll role missing")
-            .setDescription("No troll role is set yet.\nPlease use `/settrollrole` (admin-only) to set a role.");
+            .setTitle(L("❌ Troll-Rolle fehlt", "❌ Troll role missing"))
+            .setDescription(L("Es ist noch keine Troll-Rolle gesetzt.\nEin Admin muss sie mit `/settrollrole` festlegen.",
+                "No troll role is set yet.\nAn admin has to set one with `/settrollrole`."));
 
         const buildMissingRoleEmbed = (roleId) => new EmbedBuilder()
             .setColor(0xED4245)
-            .setTitle("❌ Missing role")
-            .setDescription(`You need the role <@&${roleId}> to use troll commands!`);
+            .setTitle(L("❌ Rolle fehlt", "❌ Missing role"))
+            .setDescription(L(`Du brauchst die Rolle <@&${roleId}>, um Troll-Befehle zu nutzen!`, `You need the role <@&${roleId}> to use troll commands!`));
 
         const buildNotFoundEmbed = () => new EmbedBuilder()
             .setColor(0xED4245)
-            .setTitle("❌ Error")
-            .setDescription("User not found!");
+            .setTitle(L("❌ Fehler", "❌ Error"))
+            .setDescription(L("Person nicht gefunden!", "User not found!"));
 
         const buildNoVoiceEmbed = () => new EmbedBuilder()
             .setColor(0xED4245)
-            .setTitle("❌ Error")
-            .setDescription("User is not in a voice channel!");
+            .setTitle(L("❌ Fehler", "❌ Error"))
+            .setDescription(L("Die Person ist in keinem Voice-Channel!", "User is not in a voice channel!"));
 
         const buildImmuneEmbed = (member, immunity) => new EmbedBuilder()
             .setColor(0x00FFFF)
-            .setTitle("🛡️ Shield active!")
-            .setDescription(`${member.user.username} is protected by a shield!\nExpires: <t:${Math.floor(immunity.expiry / 1000)}:R>`)
-            .setFooter({ text: "Get your own shield on Unique Bots! /claim" });
+            .setTitle(L("🛡️ Shield aktiv!", "🛡️ Shield active!"))
+            .setDescription(L(`${member.user.username} ist durch ein Shield geschützt!\nLäuft ab: <t:${Math.floor(immunity.expiry / 1000)}:R>`,
+                `${member.user.username} is protected by a shield!\nExpires: <t:${Math.floor(immunity.expiry / 1000)}:R>`))
+            .setFooter({ text: L("Hol dir dein eigenes Shield mit /claim!", "Get your own shield with /claim!") });
 
         const buildAlreadyActiveEmbed = (title, description) => new EmbedBuilder()
             .setColor(0xFEE75C)
@@ -819,11 +829,10 @@ async function handleInteraction(interaction, dependencies) {
             return (custom === null || custom === undefined) ? fallback : custom;
         };
 
-        const getTimedTrollDurationLabel = () => {
-            const tier = PRICING.tierFor(isPremiumUser, isProUser);
-            const label = PRICING.formatDuration(tier.trollDurationMs);
-            return tier.key === 'free' ? label : `${label} ${tier.emoji}`;
-        };
+        const getTimedTrollDurationLabel = () => dur(PRICING.tierFor(isPremiumUser, isProUser).trollDurationMs);
+        const trollFooter = L("Viel Spaß beim Chaos! 😈", "Enjoy the chaos! 😈");
+        const configFooter = L("Nur für Admins", "Admin-only action");
+        const unknownError = L("Unbekannter Fehler", "Unknown error");
 
         const checkTrollRole = () => {
             const config = getGuildConfig(interaction.guild.id);
@@ -894,7 +903,8 @@ async function handleInteraction(interaction, dependencies) {
             const globalStopEmbed = new (require("discord.js").EmbedBuilder)()
                 .setColor(0xED4245)
                 .setTitle("🛑 Global Stop")
-                .setDescription("The bot is currently in **Global Stop Mode**. All troll functions are disabled!");
+                .setDescription(L("Der Bot ist gerade im **Global-Stop-Modus**. Alle Troll-Funktionen sind aus!",
+                    "The bot is currently in **Global Stop Mode**. All troll functions are disabled!"));
             return safeReply(interaction, { embeds: [globalStopEmbed], flags: [require("discord.js").MessageFlags.Ephemeral] });
         }
 
@@ -950,99 +960,15 @@ async function handleInteraction(interaction, dependencies) {
         }
 
         if (interaction.commandName === "help") {
-            const config = getGuildConfig(interaction.guild.id);
-            const roleDisplay = config.roleId ? `<@&${config.roleId}>` : "❌ Not set";
-            const trollRoleDisplay = config.trollRoleId ? `<@&${config.trollRoleId}>` : "❌ Not set";
-
-            // Define all embeds
-            const embeds = {
-                setup: new (require("discord.js").EmbedBuilder)()
-                    .setColor(0x5865F2)
-                    .setTitle('⚙️ SETUP (Required First!)')
-                    .setDescription('Admins must run these commands first:')
-                    .addFields(
-                        { name: '1️⃣ /settrollrole @role', value: '🔐 Choose who can use troll commands\n*(Admin-only)*' },
-                        { name: '2️⃣ /setrole @role', value: '🚀 Members with this role auto-move in voice\n*(Troll role required)*' },
-                        { name: '📋 Current Setup', value: `**Troll Role:** ${trollRoleDisplay}\n**Auto-Move Role:** ${roleDisplay}` }
-                    ),
-                trolls: new (require("discord.js").EmbedBuilder)()
-                    .setColor(0xED4245)
-                    .setTitle('😈 TROLL COMMANDS')
-                    .setDescription('All the fun stuff! (Requires troll role)')
-                    .addFields(
-                        { name: '🚀 /elevator @user', value: 'Move user randomly for 30 seconds' },
-                        { name: '👻 /ghost @user', value: 'Timed haunting (10 Minuten)' },
-                        { name: '🔇 /mute @user', value: 'Timed mute chaos (10 Minuten)' },
-                        { name: '🪞 /mirror @user', value: 'Timed mirror (10 Minuten)' },
-                        { name: '📞 /deafen @user', value: 'Timed deafen (10 Minuten)' },
-                        { name: '💥 /preset full @user', value: 'Activate ALL trolls at once!' },
-                        { name: '🎲 /preset random @user', value: 'Activate 2-3 random trolls' },
-                        { name: '🛑 /presetstop @user', value: 'Stop ALL trolls immediately' },
-                        { name: '👑 /settrollmessage [text]', value: 'Set custom message shown on troll start (Pro)' }
-                    ),
-                shields: new (require("discord.js").EmbedBuilder)()
-                    .setColor(0x00FFFF)
-                    .setTitle('🛡️ SHIELD SYSTEM (Free Protection!)')
-                    .setDescription('Protect yourself from trolling!')
-                    .addFields(
-                        {
-                            name: '📎 /claim',
-                            value: `🎁 Ein kostenloses Shield alle ${PRICING.formatDuration(PRICING.tierFor(isPremiumUser, isProUser).shieldClaimCooldownMs)}`
-                                 + `${PRICING.tierFor(isPremiumUser, isProUser).claimRequiresDevServer ? '\n*(Nur für Unique-Bots-Mitglieder)*' : ''}`
-                                 + `\n💎 Booster: +10 Bonus-Shields/Monat`
-                                 + `\n${PRICING.TIERS.basic.emoji} ${PRICING.TIERS.basic.label}: +${PRICING.TIERS.basic.monthlyBonusShields}/Monat · `
-                                 + `${PRICING.TIERS.pro.emoji} ${PRICING.TIERS.pro.label}: +${PRICING.TIERS.pro.monthlyBonusShields}/Monat`,
-                        },
-                        {
-                            name: '🛡️ /shield',
-                            value: `⏱️ Schützt dich ${PRICING.formatDuration(PRICING.tierFor(isPremiumUser, isProUser).shieldDurationMs)}`,
-                        },
-                        { name: '📊 /checkshield', value: '📈 Check your shield status & inventory' },
-                        { name: '💡 How Shields Work', value: '✅ Aktives Shield = du kannst nicht getrollt werden\n✅ Mit Freunden teilbar\n✅ Lädt sich kostenlos wieder auf' }
-                    ),
-                other: new (require("discord.js").EmbedBuilder)()
-                    .setColor(0x57F287)
-                    .setTitle('📊 OTHER COMMANDS')
-                    .addFields(
-                        { name: '📊 /status [user]', value: 'Bot/server health and active trolls, optional user details' },
-                        { name: '🌐 /dashboard', value: 'Get dashboard and setup links' },
-                        { name: '🔁 /synccommands', value: 'Owner-only slash command refresh' },
-                        { name: '🔄 /help', value: 'You\'re reading it right now! 😄' },
-                        { name: '🌐 Dashboard', value: `[Bonk Dashboard öffnen](${dashboardBaseUrl()}/) — Stats & Settings` },
-                        { name: '📎 Support Server', value: 'discord.gg/zfzDHKcWDx' }
-                    )
-            };
-
-            // Create buttons
-            const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
-            const buttons = new ActionRowBuilder()
-                .addComponents(
-                    new ButtonBuilder()
-                        .setCustomId('help_setup')
-                        .setLabel('⚙️ Setup')
-                        .setStyle(ButtonStyle.Primary),
-                    new ButtonBuilder()
-                        .setCustomId('help_trolls')
-                        .setLabel('😈 Trolls')
-                        .setStyle(ButtonStyle.Danger),
-                    new ButtonBuilder()
-                        .setCustomId('help_shields')
-                        .setLabel('🛡️ Shields')
-                        .setStyle(ButtonStyle.Success),
-                    new ButtonBuilder()
-                        .setCustomId('help_other')
-                        .setLabel('📊 Other')
-                        .setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder()
-                        .setLabel('🌐 Dashboard')
-                        .setStyle(ButtonStyle.Link)
-                        .setURL(`${dashboardBaseUrl()}/`)
-                );
-
-            return safeReply(interaction, { 
+            const embeds = buildHelpEmbeds(lang, {
+                config: getGuildConfig(interaction.guild.id),
+                dashboardUrl: dashboardBaseUrl(),
+                supportUrl: PRICING.SUPPORT_INVITE,
+            });
+            return safeReply(interaction, {
                 embeds: [embeds.setup],
-                components: [buttons],
-                flags: [require("discord.js").MessageFlags.Ephemeral] 
+                components: [buildHelpButtons(lang, dashboardBaseUrl())],
+                flags: [require("discord.js").MessageFlags.Ephemeral]
             });
         }
 
@@ -1061,13 +987,14 @@ async function handleInteraction(interaction, dependencies) {
 
             const successEmbed = new EmbedBuilder()
                 .setColor(COLORS.SUCCESS)
-                .setTitle(`${EMOJIS.SUCCESS} Auto-Move Role Set`)
-                .setDescription(`Members with <@&${role.id}> will now automatically be moved to voice channels!`)
+                .setTitle(L(`${EMOJIS.SUCCESS} Auto-Move-Rolle gesetzt`, `${EMOJIS.SUCCESS} Auto-Move Role Set`))
+                .setDescription(L(`Mitglieder mit <@&${role.id}> werden jetzt automatisch durch die Voice-Channels verschoben!`,
+                    `Members with <@&${role.id}> will now automatically be moved through voice channels!`))
                 .addFields(
-                    { name: 'Role', value: `<@&${role.id}>`, inline: true },
-                    { name: 'Status', value: '✅ Active', inline: true }
+                    { name: L('Rolle', 'Role'), value: `<@&${role.id}>`, inline: true },
+                    { name: 'Status', value: L('✅ Aktiv', '✅ Active'), inline: true }
                 )
-                .setFooter({ text: FOOTERS.CONFIG })
+                .setFooter({ text: configFooter })
                 .setTimestamp();
             return safeReply(interaction, { embeds: [successEmbed], flags: [MessageFlags.Ephemeral] });
         }
@@ -1076,8 +1003,8 @@ async function handleInteraction(interaction, dependencies) {
             if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
                 const errorEmbed = new EmbedBuilder()
                     .setColor(COLORS.ERROR)
-                    .setTitle(`${EMOJIS.ERROR} Admin Permission Required`)
-                    .setDescription("Only **Server Administrators** can set the troll role!");
+                    .setTitle(L(`${EMOJIS.ERROR} Admin-Rechte nötig`, `${EMOJIS.ERROR} Admin Permission Required`))
+                    .setDescription(L("Nur **Server-Admins** dürfen die Troll-Rolle setzen!", "Only **server administrators** can set the troll role!"));
                 return safeReply(interaction, { embeds: [errorEmbed], flags: [MessageFlags.Ephemeral] });
             }
 
@@ -1091,13 +1018,14 @@ async function handleInteraction(interaction, dependencies) {
 
             const successEmbed = new EmbedBuilder()
                 .setColor(COLORS.SUCCESS)
-                .setTitle(`${EMOJIS.SUCCESS} Troll Role Configured`)
-                .setDescription(`Only users with <@&${role.id}> can now use troll commands!`)
+                .setTitle(L(`${EMOJIS.SUCCESS} Troll-Rolle gesetzt`, `${EMOJIS.SUCCESS} Troll Role Configured`))
+                .setDescription(L(`Nur Mitglieder mit <@&${role.id}> dürfen jetzt Troll-Befehle nutzen!`,
+                    `Only users with <@&${role.id}> can now use troll commands!`))
                 .addFields(
-                    { name: 'Troll Role', value: `<@&${role.id}>`, inline: true },
-                    { name: 'Status', value: '✅ Active', inline: true }
+                    { name: L('Troll-Rolle', 'Troll Role'), value: `<@&${role.id}>`, inline: true },
+                    { name: 'Status', value: L('✅ Aktiv', '✅ Active'), inline: true }
                 )
-                .setFooter({ text: FOOTERS.CONFIG })
+                .setFooter({ text: configFooter })
                 .setTimestamp();
             return safeReply(interaction, { embeds: [successEmbed], flags: [MessageFlags.Ephemeral] });
         }
@@ -1111,31 +1039,6 @@ async function handleInteraction(interaction, dependencies) {
 
                 // Premium check: only Pro users can use multi-target
                 const elevatorTier = PRICING.tierFor(isPremiumUser, isProUser);
-                if (targetUsers.length > elevatorTier.maxElevatorTargets) {
-                    // Must be the cheapest tier that actually unlocks this many
-                    // targets, NOT simply the next tier up: basic allows the same
-                    // single target as free, so pitching it here would charge for
-                    // something the purchase doesn't deliver.
-                    const upgradeTier = PRICING.cheapestTierFor(
-                        t => t.maxElevatorTargets >= targetUsers.length
-                    ) || PRICING.TIERS.pro;
-                    const proOnlyEmbed = new EmbedBuilder()
-                        .setColor(0xFF6B9D)
-                        .setTitle(`${upgradeTier.emoji} ${upgradeTier.label} Feature`)
-                        .setDescription(
-                            `Du hast **${targetUsers.length}** Ziele gewählt, dein Plan `
-                            + `(${elevatorTier.emoji} ${elevatorTier.label}) erlaubt **${elevatorTier.maxElevatorTargets}**.`
-                        )
-                        .addFields({
-                            name: "Upgrade",
-                            value: `[${upgradeTier.emoji} ${upgradeTier.label} holen](${PRICING.PRICING_PAGE_URL}) — `
-                                 + `bis zu **${upgradeTier.maxElevatorTargets} Ziele** gleichzeitig, `
-                                 + `${PRICING.formatDuration(upgradeTier.trollDurationMs)} Troll-Dauer, `
-                                 + `ab ${PRICING.formatPrice(upgradeTier.priceMonthly)}/Monat`,
-                        })
-                        .setFooter({ text: FOOTERS.TROLL });
-                    return safeReply(interaction, { embeds: [proOnlyEmbed], flags: [MessageFlags.Ephemeral] });
-                }
 
                 // Check each target
                 let failedTargets = [];
@@ -1148,8 +1051,9 @@ async function handleInteraction(interaction, dependencies) {
 
                 if (failedTargets.length === targetUsers.length) {
                     const noVoiceEmbed = buildAlreadyActiveEmbed(
-                        "🎙️ Not in voice",
-                        `None of the targets are in a voice channel.\n**Failed:** ${failedTargets.join(", ")}`
+                        L("🎙️ Nicht im Voice", "🎙️ Not in voice"),
+                        L(`Keine der Personen ist in einem Voice-Channel.\n**Betroffen:** ${failedTargets.join(", ")}`,
+                            `None of the targets are in a voice channel.\n**Failed:** ${failedTargets.join(", ")}`)
                     );
                     return safeReply(interaction, { embeds: [noVoiceEmbed], flags: [MessageFlags.Ephemeral] });
                 }
@@ -1160,13 +1064,15 @@ async function handleInteraction(interaction, dependencies) {
 
                 const update = await deferWithLoading(
                     interaction,
-                    `${EMOJIS.ELEVATOR} Starting Elevator...`,
-                    `Initializing elevator for **${targetUsers.map(u => u.username).join(", ")}**...`
+                    L(`${EMOJIS.ELEVATOR} Fahrstuhl startet …`, `${EMOJIS.ELEVATOR} Starting Elevator...`),
+                    L(`Fahrstuhl für **${targetUsers.map(u => u.username).join(", ")}** wird vorbereitet …`,
+                        `Initializing elevator for **${targetUsers.map(u => u.username).join(", ")}**...`)
                 );
 
                 try {
                     const userPrefs = require("../utils/userPrefs");
-                    const customMsg = isProUser ? (userPrefs.getCustomTrollMessage(interaction.user.id) || "Get ready for chaos! 🎢") : "Get ready for chaos! 🎢";
+                    const defaultMsg = L("Macht euch bereit fürs Chaos! 🎢", "Get ready for chaos! 🎢");
+                    const customMsg = userPrefs.getCustomTrollMessage(interaction.user.id) || defaultMsg;
 
                     // Process all targets
                     let results = [];
@@ -1179,7 +1085,7 @@ async function handleInteraction(interaction, dependencies) {
 
                         const trollKey = getTrollKey(interaction.guild.id, targetMember.id);
                         if (activeMoves.has(trollKey)) {
-                            results.push(`⚠️ ${targetUser.username} (already running)`);
+                            results.push(L(`⚠️ ${targetUser.username} (läuft schon)`, `⚠️ ${targetUser.username} (already running)`));
                             continue;
                         }
 
@@ -1190,23 +1096,23 @@ async function handleInteraction(interaction, dependencies) {
 
                     const startEmbed = new EmbedBuilder()
                         .setColor(COLORS.TROLL)
-                        .setTitle(`${EMOJIS.ELEVATOR} Elevator Activated!`)
+                        .setTitle(L(`${EMOJIS.ELEVATOR} Fahrstuhl aktiviert!`, `${EMOJIS.ELEVATOR} Elevator Activated!`))
                         .setDescription(customMsg)
                         .addFields(
-                            { name: 'Targets', value: results.join("\n"), inline: false },
-                            { name: 'Duration', value: `⏱️ ${durationSecs} seconds ${isProUser ? "👑 (Pro)" : ""}`, inline: true },
-                            { name: 'Count', value: `${targetUsers.length} user(s)`, inline: true }
+                            { name: L('Ziele', 'Targets'), value: results.join("\n"), inline: false },
+                            { name: L('Dauer', 'Duration'), value: `⏱️ ${dur(durationMs)}`, inline: true },
+                            { name: L('Anzahl', 'Count'), value: L(`${targetUsers.length} Person(en)`, `${targetUsers.length} user(s)`), inline: true }
                         )
                         .setThumbnail(user1.displayAvatarURL())
-                        .setFooter({ text: FOOTERS.TROLL })
+                        .setFooter({ text: trollFooter })
                         .setTimestamp();
 
                     await update({ embeds: [startEmbed] });
                 } catch (e) {
                     const errEmbed = new EmbedBuilder()
                         .setColor(COLORS.ERROR)
-                        .setTitle(`${EMOJIS.ERROR} Failed to start elevator`)
-                        .setDescription(e.message || 'Unknown error');
+                        .setTitle(L(`${EMOJIS.ERROR} Fahrstuhl konnte nicht starten`, `${EMOJIS.ERROR} Failed to start elevator`))
+                        .setDescription(e.message || unknownError);
                     await update({ embeds: [errEmbed] });
                 }
         }
@@ -1220,8 +1126,9 @@ async function handleInteraction(interaction, dependencies) {
             const trollKey = getTrollKey(interaction.guild.id, freshMember.id);
             if (activeGhosts.has(trollKey)) {
                 const alreadyEmbed = buildAlreadyActiveEmbed(
-                    "👻 Ghost already active",
-                    `Ghost is already haunting **${freshMember.user.username}**.\nUse \`/presetstop\` if you want to stop all active trolls for that user.`
+                    L("👻 Ghost läuft schon", "👻 Ghost already active"),
+                    L(`Bei **${freshMember.user.username}** spukt es schon.\nMit \`/presetstop\` stoppst du alle Trolls bei dieser Person.`,
+                        `Ghost is already haunting **${freshMember.user.username}**.\nUse \`/presetstop\` to stop all active trolls for that user.`)
                 );
                 return safeReply(interaction, { embeds: [alreadyEmbed], flags: [MessageFlags.Ephemeral] });
             }
@@ -1229,39 +1136,42 @@ async function handleInteraction(interaction, dependencies) {
             const durationMs = getTimedTrollDurationMs();
             const durationLabel = getTimedTrollDurationLabel();
 
-            const update = await deferWithLoading(interaction, `${EMOJIS.GHOST} Summoning Ghost...`, `Summoning ghost for **${freshMember.user.username}**...`);
+            const update = await deferWithLoading(interaction, L(`${EMOJIS.GHOST} Geist wird gerufen …`, `${EMOJIS.GHOST} Summoning Ghost...`),
+                L(`Geist für **${freshMember.user.username}** wird gerufen …`, `Summoning ghost for **${freshMember.user.username}**...`));
 
             try {
                 const started = await startGhostVisit(freshMember, durationMs);
-                if (!started) throw new Error("Ghost could not be started.");
-                const ghostDesc = isProUser
-                    ? (require("../utils/userPrefs").getCustomTrollMessage(interaction.user.id) || `The ghost will now haunt **${freshMember.user.username}** for **${durationLabel}**! 👻`)
-                    : `The ghost will now haunt **${freshMember.user.username}** for **${durationLabel}**! 👻`;
+                if (!started) throw new Error(L("Ghost konnte nicht gestartet werden.", "Ghost could not be started."));
+                const ghostDesc = require("../utils/userPrefs").getCustomTrollMessage(interaction.user.id)
+                    || L(`Bei **${freshMember.user.username}** spukt es jetzt **${durationLabel}** lang! 👻`,
+                        `The ghost will now haunt **${freshMember.user.username}** for **${durationLabel}**! 👻`);
                 const ghostEmbed = new EmbedBuilder()
                     .setColor(trollEmbedColor(COLORS.SUCCESS))
-                    .setTitle(`${EMOJIS.GHOST} Ghost Activated!`)
+                    .setTitle(L(`${EMOJIS.GHOST} Ghost aktiviert!`, `${EMOJIS.GHOST} Ghost Activated!`))
                     .setDescription(ghostDesc)
                     .addFields(
-                        { name: 'Target', value: freshMember.user.username, inline: true },
-                        { name: 'Duration', value: durationLabel, inline: true },
-                        { name: 'Status', value: `${EMOJIS.ACTIVE} Haunting`, inline: true }
+                        { name: L('Ziel', 'Target'), value: freshMember.user.username, inline: true },
+                        { name: L('Dauer', 'Duration'), value: durationLabel, inline: true },
+                        { name: 'Status', value: L(`${EMOJIS.ACTIVE} Spukt`, `${EMOJIS.ACTIVE} Haunting`), inline: true }
                     )
                     .setThumbnail(freshMember.user.displayAvatarURL())
-                    .setFooter({ text: FOOTERS.TROLL })
+                    .setFooter({ text: trollFooter })
                     .setTimestamp();
 
                 notificationManager.sendTrollNotification(
                     freshMember.user,
-                    `👻 Ghost (${durationLabel})`,
-                    interaction.guild.name
+                    "👻 Ghost",
+                    interaction.guild.name,
+                    durationLabel,
+                    lang
                 ).catch(() => {});
 
                 await update({ embeds: [ghostEmbed] });
             } catch (e) {
                 const errEmbed = new EmbedBuilder()
                     .setColor(COLORS.ERROR)
-                    .setTitle(`${EMOJIS.ERROR} Failed to summon ghost`)
-                    .setDescription(e.message || 'Unknown error');
+                    .setTitle(L(`${EMOJIS.ERROR} Geist konnte nicht gerufen werden`, `${EMOJIS.ERROR} Failed to summon ghost`))
+                    .setDescription(e.message || unknownError);
                 await update({ embeds: [errEmbed] });
             }
         }
@@ -1275,8 +1185,9 @@ async function handleInteraction(interaction, dependencies) {
             const trollKey = getTrollKey(interaction.guild.id, freshMember.id);
             if (activeSilentPost.has(trollKey)) {
                 const alreadyEmbed = buildAlreadyActiveEmbed(
-                    "🔇 Silent Post already active",
-                    `Silent Post is already active for **${freshMember.user.username}**.\nUse \`/presetstop\` if you want to stop all active trolls for that user.`
+                    L("🔇 Stille Post läuft schon", "🔇 Silent Post already active"),
+                    L(`Stille Post läuft bei **${freshMember.user.username}** schon.\nMit \`/presetstop\` stoppst du alle Trolls bei dieser Person.`,
+                        `Silent Post is already active for **${freshMember.user.username}**.\nUse \`/presetstop\` to stop all active trolls for that user.`)
                 );
                 return safeReply(interaction, { embeds: [alreadyEmbed], flags: [MessageFlags.Ephemeral] });
             }
@@ -1284,40 +1195,42 @@ async function handleInteraction(interaction, dependencies) {
             const durationMs = getTimedTrollDurationMs();
             const durationLabel = getTimedTrollDurationLabel();
 
-            const update = await deferWithLoading(interaction, `${EMOJIS.MUTE} Activating Silent Post...`, `Silencing **${freshMember.user.username}**...`);
+            const update = await deferWithLoading(interaction, L(`${EMOJIS.MUTE} Stille Post startet …`, `${EMOJIS.MUTE} Activating Silent Post...`),
+                L(`**${freshMember.user.username}** wird stummgeschaltet …`, `Silencing **${freshMember.user.username}**...`));
 
             try {
                 const started = await startSilentPost(freshMember, durationMs);
-                if (!started) throw new Error("Silent Post could not be started.");
-                const silentDesc = isProUser
-                    ? (require("../utils/userPrefs").getCustomTrollMessage(interaction.user.id) || `**${freshMember.user.username}** will now get randomly muted for **${durationLabel}**! 🔇`)
-                    : `**${freshMember.user.username}** will now get randomly muted for **${durationLabel}**! 🔇`;
+                if (!started) throw new Error(L("Stille Post konnte nicht gestartet werden.", "Silent Post could not be started."));
+                const silentDesc = require("../utils/userPrefs").getCustomTrollMessage(interaction.user.id)
+                    || L(`**${freshMember.user.username}** wird jetzt **${durationLabel}** lang zufällig stummgeschaltet! 🔇`,
+                        `**${freshMember.user.username}** will now get randomly muted for **${durationLabel}**! 🔇`);
                 const silentEmbed = new EmbedBuilder()
                     .setColor(trollEmbedColor(COLORS.SUCCESS))
-                    .setTitle(`${EMOJIS.MUTE} Silent Post Activated!`)
+                    .setTitle(L(`${EMOJIS.MUTE} Stille Post aktiviert!`, `${EMOJIS.MUTE} Silent Post Activated!`))
                     .setDescription(silentDesc)
                     .addFields(
-                        { name: 'Target', value: freshMember.user.username, inline: true },
-                        { name: 'Duration', value: durationLabel, inline: true },
-                        { name: 'Status', value: `${EMOJIS.ACTIVE} Silencing`, inline: true }
+                        { name: L('Ziel', 'Target'), value: freshMember.user.username, inline: true },
+                        { name: L('Dauer', 'Duration'), value: durationLabel, inline: true },
+                        { name: 'Status', value: L(`${EMOJIS.ACTIVE} Stumm`, `${EMOJIS.ACTIVE} Silencing`), inline: true }
                     )
                     .setThumbnail(freshMember.user.displayAvatarURL())
-                    .setFooter({ text: FOOTERS.TROLL })
+                    .setFooter({ text: trollFooter })
                     .setTimestamp();
 
                 notificationManager.sendTrollNotification(
                     freshMember.user,
-                    `🔇 Silent Post (${durationLabel})`,
+                    L("🔇 Stille Post (1–3 Sekunden lange Schübe)", "🔇 Silent Post (1–3 second bursts)"),
                     interaction.guild.name,
-                    `1-3 second bursts`
+                    durationLabel,
+                    lang
                 ).catch(() => {});
 
                 await update({ embeds: [silentEmbed] });
             } catch (e) {
                 const errEmbed = new EmbedBuilder()
                     .setColor(COLORS.ERROR)
-                    .setTitle(`${EMOJIS.ERROR} Failed to activate silent post`)
-                    .setDescription(e.message || 'Unknown error');
+                    .setTitle(L(`${EMOJIS.ERROR} Stille Post konnte nicht starten`, `${EMOJIS.ERROR} Failed to activate silent post`))
+                    .setDescription(e.message || unknownError);
                 await update({ embeds: [errEmbed] });
             }
         }
@@ -1331,8 +1244,9 @@ async function handleInteraction(interaction, dependencies) {
             const trollKey = getTrollKey(interaction.guild.id, freshMember.id);
             if (activeMirror.has(trollKey)) {
                 const alreadyEmbed = buildAlreadyActiveEmbed(
-                    "🪞 Mirror already active",
-                    `Mirror is already active for **${freshMember.user.username}**.\nUse \`/presetstop\` if you want to stop all active trolls for that user.`
+                    L("🪞 Mirror läuft schon", "🪞 Mirror already active"),
+                    L(`Mirror läuft bei **${freshMember.user.username}** schon.\nMit \`/presetstop\` stoppst du alle Trolls bei dieser Person.`,
+                        `Mirror is already active for **${freshMember.user.username}**.\nUse \`/presetstop\` to stop all active trolls for that user.`)
                 );
                 return safeReply(interaction, { embeds: [alreadyEmbed], flags: [MessageFlags.Ephemeral] });
             }
@@ -1340,39 +1254,42 @@ async function handleInteraction(interaction, dependencies) {
             const durationMs = getTimedTrollDurationMs();
             const durationLabel = getTimedTrollDurationLabel();
 
-            const update = await deferWithLoading(interaction, `${EMOJIS.MIRROR} Creating Mirror...`, `Copying **${freshMember.user.username}**'s identity...`);
+            const update = await deferWithLoading(interaction, L(`${EMOJIS.MIRROR} Spiegel wird aufgestellt …`, `${EMOJIS.MIRROR} Creating Mirror...`),
+                L(`**${freshMember.user.username}** wird kopiert …`, `Copying **${freshMember.user.username}**'s identity...`));
 
             try {
                 const started = await startMirror(freshMember, durationMs);
-                if (!started) throw new Error("Mirror could not be started.");
-                const mirrorDesc = isProUser
-                    ? (require("../utils/userPrefs").getCustomTrollMessage(interaction.user.id) || `The bot is now copying **${freshMember.user.username}**'s identity for **${durationLabel}**! 🪞`)
-                    : `The bot is now copying **${freshMember.user.username}**'s identity for **${durationLabel}**! 🪞`;
+                if (!started) throw new Error(L("Mirror konnte nicht gestartet werden.", "Mirror could not be started."));
+                const mirrorDesc = require("../utils/userPrefs").getCustomTrollMessage(interaction.user.id)
+                    || L(`Der Bot kopiert jetzt **${durationLabel}** lang **${freshMember.user.username}**! 🪞`,
+                        `The bot is now copying **${freshMember.user.username}**'s identity for **${durationLabel}**! 🪞`);
                 const mirrorEmbed = new EmbedBuilder()
                     .setColor(trollEmbedColor(COLORS.SUCCESS))
-                    .setTitle(`${EMOJIS.MIRROR} Mirror Activated!`)
+                    .setTitle(L(`${EMOJIS.MIRROR} Mirror aktiviert!`, `${EMOJIS.MIRROR} Mirror Activated!`))
                     .setDescription(mirrorDesc)
                     .addFields(
-                        { name: 'Target', value: freshMember.user.username, inline: true },
-                        { name: 'Duration', value: durationLabel, inline: true },
-                        { name: 'Status', value: `${EMOJIS.ACTIVE} Mirroring`, inline: true }
+                        { name: L('Ziel', 'Target'), value: freshMember.user.username, inline: true },
+                        { name: L('Dauer', 'Duration'), value: durationLabel, inline: true },
+                        { name: 'Status', value: L(`${EMOJIS.ACTIVE} Spiegelt`, `${EMOJIS.ACTIVE} Mirroring`), inline: true }
                     )
                     .setThumbnail(freshMember.user.displayAvatarURL())
-                    .setFooter({ text: FOOTERS.TROLL })
+                    .setFooter({ text: trollFooter })
                     .setTimestamp();
 
                 notificationManager.sendTrollNotification(
                     freshMember.user,
-                    `🪞 Mirror (${durationLabel})`,
-                    interaction.guild.name
+                    "🪞 Mirror",
+                    interaction.guild.name,
+                    durationLabel,
+                    lang
                 ).catch(() => {});
 
                 await update({ embeds: [mirrorEmbed] });
             } catch (e) {
                 const errEmbed = new EmbedBuilder()
                     .setColor(COLORS.ERROR)
-                    .setTitle(`${EMOJIS.ERROR} Failed to create mirror`)
-                    .setDescription(e.message || 'Unknown error');
+                    .setTitle(L(`${EMOJIS.ERROR} Mirror konnte nicht starten`, `${EMOJIS.ERROR} Failed to create mirror`))
+                    .setDescription(e.message || unknownError);
                 await update({ embeds: [errEmbed] });
             }
         }
@@ -1386,8 +1303,9 @@ async function handleInteraction(interaction, dependencies) {
             const trollKey = getTrollKey(interaction.guild.id, freshMember.id);
             if (activeDeafTroll.has(trollKey)) {
                 const alreadyEmbed = buildAlreadyActiveEmbed(
-                    "📞 Tote Leitung already active",
-                    `Tote Leitung is already active for **${freshMember.user.username}**.\nUse \`/presetstop\` if you want to stop all active trolls for that user.`
+                    L("📞 Tote Leitung läuft schon", "📞 Deafen already active"),
+                    L(`Tote Leitung läuft bei **${freshMember.user.username}** schon.\nMit \`/presetstop\` stoppst du alle Trolls bei dieser Person.`,
+                        `Deafen is already active for **${freshMember.user.username}**.\nUse \`/presetstop\` to stop all active trolls for that user.`)
                 );
                 return safeReply(interaction, { embeds: [alreadyEmbed], flags: [MessageFlags.Ephemeral] });
             }
@@ -1395,40 +1313,42 @@ async function handleInteraction(interaction, dependencies) {
             const durationMs = getTimedTrollDurationMs();
             const durationLabel = getTimedTrollDurationLabel();
 
-            const update = await deferWithLoading(interaction, `${EMOJIS.DEAFEN} Activating Tote Leitung...`, `Deafening **${freshMember.user.username}**...`);
+            const update = await deferWithLoading(interaction, L(`${EMOJIS.DEAFEN} Tote Leitung startet …`, `${EMOJIS.DEAFEN} Activating Deafen...`),
+                L(`**${freshMember.user.username}** wird taub geschaltet …`, `Deafening **${freshMember.user.username}**...`));
 
             try {
                 const started = await startDeafTroll(freshMember, durationMs);
-                if (!started) throw new Error("Tote Leitung could not be started.");
-                const deafDesc = isProUser
-                    ? (require("../utils/userPrefs").getCustomTrollMessage(interaction.user.id) || `**${freshMember.user.username}** will now get randomly deafened for **${durationLabel}**! 📞`)
-                    : `**${freshMember.user.username}** will now get randomly deafened for **${durationLabel}**! 📞`;
+                if (!started) throw new Error(L("Tote Leitung konnte nicht gestartet werden.", "Deafen could not be started."));
+                const deafDesc = require("../utils/userPrefs").getCustomTrollMessage(interaction.user.id)
+                    || L(`**${freshMember.user.username}** wird jetzt **${durationLabel}** lang zufällig taub geschaltet! 📞`,
+                        `**${freshMember.user.username}** will now get randomly deafened for **${durationLabel}**! 📞`);
                 const deafEmbed = new EmbedBuilder()
                     .setColor(trollEmbedColor(COLORS.SUCCESS))
-                    .setTitle(`${EMOJIS.DEAFEN} Tote Leitung Activated!`)
+                    .setTitle(L(`${EMOJIS.DEAFEN} Tote Leitung aktiviert!`, `${EMOJIS.DEAFEN} Deafen Activated!`))
                     .setDescription(deafDesc)
                     .addFields(
-                        { name: 'Target', value: freshMember.user.username, inline: true },
-                        { name: 'Duration', value: durationLabel, inline: true },
-                        { name: 'Status', value: `${EMOJIS.ACTIVE} Deafening`, inline: true }
+                        { name: L('Ziel', 'Target'), value: freshMember.user.username, inline: true },
+                        { name: L('Dauer', 'Duration'), value: durationLabel, inline: true },
+                        { name: 'Status', value: L(`${EMOJIS.ACTIVE} Taub`, `${EMOJIS.ACTIVE} Deafening`), inline: true }
                     )
                     .setThumbnail(freshMember.user.displayAvatarURL())
-                    .setFooter({ text: FOOTERS.TROLL })
+                    .setFooter({ text: trollFooter })
                     .setTimestamp();
 
                 notificationManager.sendTrollNotification(
                     freshMember.user,
-                    `📞 Tote Leitung (${durationLabel})`,
+                    L("📞 Tote Leitung (2–5 Sekunden lange Schübe)", "📞 Deafen (2–5 second bursts)"),
                     interaction.guild.name,
-                    `2-5 second bursts`
+                    durationLabel,
+                    lang
                 ).catch(() => {});
 
                 await update({ embeds: [deafEmbed] });
             } catch (e) {
                 const errEmbed = new EmbedBuilder()
                     .setColor(COLORS.ERROR)
-                    .setTitle(`${EMOJIS.ERROR} Failed to activate tote leitung`)
-                    .setDescription(e.message || 'Unknown error');
+                    .setTitle(L(`${EMOJIS.ERROR} Tote Leitung konnte nicht starten`, `${EMOJIS.ERROR} Failed to activate deafen`))
+                    .setDescription(e.message || unknownError);
                 await update({ embeds: [errEmbed] });
             }
         }
@@ -1440,11 +1360,15 @@ async function handleInteraction(interaction, dependencies) {
             }
 
             const presetType = interaction.options.getString("type");
-            const update = await deferWithLoading(interaction, `💥 Launching ${presetType === "full" ? "Full" : "Random"} Attack...`, `Activating all troll functions for **${freshMember.user.username}**...`);
+            const update = await deferWithLoading(interaction,
+                presetType === "full" ? L("💥 Volle Attacke startet …", "💥 Launching Full Attack...") : L("🎲 Zufalls-Attacke startet …", "🎲 Launching Random Attack..."),
+                L(`Trolls für **${freshMember.user.username}** werden gestartet …`, `Activating trolls for **${freshMember.user.username}**...`));
 
             try {
                 const userPrefs = require("../utils/userPrefs");
-                const customMsg = isProUser ? (userPrefs.getCustomTrollMessage(interaction.user.id) || null) : null;
+                const customMsg = userPrefs.getCustomTrollMessage(interaction.user.id) || null;
+                const silentName = L("🔇 Stille Post", "🔇 Silent Post");
+                const deafName = L("📞 Tote Leitung", "📞 Deafen");
                 const timedDurationMs = getTimedTrollDurationMs();
                 const timedDurationLabel = getTimedTrollDurationLabel();
 
@@ -1456,7 +1380,7 @@ async function handleInteraction(interaction, dependencies) {
                     // "Active Effects" reflects what actually started instead of always claiming success.
                     const fullResults = [];
                     const runFullTroll = async (name, alreadyActive, fn) => {
-                        if (alreadyActive) { fullResults.push(`${EMOJIS.SUCCESS} ${name} (already active)`); return; }
+                        if (alreadyActive) { fullResults.push(L(`${EMOJIS.SUCCESS} ${name} (läuft schon)`, `${EMOJIS.SUCCESS} ${name} (already active)`)); return; }
                         try {
                             await fn();
                             fullResults.push(`${EMOJIS.SUCCESS} ${name}`);
@@ -1468,22 +1392,23 @@ async function handleInteraction(interaction, dependencies) {
 
                     await runFullTroll('🚀 Elevator', false, () => startAutoMove(freshMember, true));
                     await runFullTroll('👻 Ghost', activeGhosts.has(presetTrollKey), () => startGhostVisit(freshMember, timedDurationMs));
-                    await runFullTroll('🔇 Silent Post', activeSilentPost.has(presetTrollKey), () => startSilentPost(freshMember, timedDurationMs));
+                    await runFullTroll(silentName, activeSilentPost.has(presetTrollKey), () => startSilentPost(freshMember, timedDurationMs));
                     await runFullTroll('🪞 Mirror', activeMirror.has(presetTrollKey), () => startMirror(freshMember, timedDurationMs));
-                    await runFullTroll('📞 Tote Leitung', activeDeafTroll.has(presetTrollKey), () => startDeafTroll(freshMember, timedDurationMs));
+                    await runFullTroll(deafName, activeDeafTroll.has(presetTrollKey), () => startDeafTroll(freshMember, timedDurationMs));
 
                     const fullEmbed = new EmbedBuilder()
                         .setColor(COLORS.TROLL)
-                        .setTitle("💥 FULL ATTACK - CHAOS MODE")
-                        .setDescription(customMsg || `Buckle up! All troll functions activated for **${freshMember.user.username}**! 😈`)
+                        .setTitle(L("💥 VOLLE ATTACKE – CHAOS-MODUS", "💥 FULL ATTACK – CHAOS MODE"))
+                        .setDescription(customMsg || L(`Anschnallen! Alle Trolls sind bei **${freshMember.user.username}** aktiv! 😈`,
+                            `Buckle up! All troll functions activated for **${freshMember.user.username}**! 😈`))
                         .addFields(
-                            { name: 'Target', value: freshMember.user.username, inline: true },
-                            { name: 'Intensity', value: '🔴 MAXIMUM', inline: true },
-                            { name: 'Timed Effects', value: timedDurationLabel, inline: true },
-                            { name: 'Active Effects', value: fullResults.join('\n'), inline: false }
+                            { name: L('Ziel', 'Target'), value: freshMember.user.username, inline: true },
+                            { name: L('Stärke', 'Intensity'), value: L('🔴 MAXIMUM', '🔴 MAXIMUM'), inline: true },
+                            { name: L('Dauer', 'Timed effects'), value: timedDurationLabel, inline: true },
+                            { name: L('Aktive Effekte', 'Active effects'), value: fullResults.join('\n'), inline: false }
                         )
                         .setThumbnail(freshMember.user.displayAvatarURL())
-                        .setFooter({ text: FOOTERS.TROLL })
+                        .setFooter({ text: trollFooter })
                         .setTimestamp();
 
                     await update({ embeds: [fullEmbed] });
@@ -1492,9 +1417,9 @@ async function handleInteraction(interaction, dependencies) {
                     const trolls = [
                         { name: "🚀 Elevator", func: () => startAutoMove(freshMember, true) },
                         { name: "👻 Ghost", func: () => !activeGhosts.has(presetTrollKey) ? startGhostVisit(freshMember, timedDurationMs) : Promise.resolve(false) },
-                        { name: "🔇 Silent Post", func: () => !activeSilentPost.has(presetTrollKey) ? startSilentPost(freshMember, timedDurationMs) : Promise.resolve(false) },
+                        { name: silentName, func: () => !activeSilentPost.has(presetTrollKey) ? startSilentPost(freshMember, timedDurationMs) : Promise.resolve(false) },
                         { name: "🪞 Mirror", func: () => !activeMirror.has(presetTrollKey) ? startMirror(freshMember, timedDurationMs) : Promise.resolve(false) },
-                        { name: "📞 Tote Leitung", func: () => !activeDeafTroll.has(presetTrollKey) ? startDeafTroll(freshMember, timedDurationMs) : Promise.resolve(false) }
+                        { name: deafName, func: () => !activeDeafTroll.has(presetTrollKey) ? startDeafTroll(freshMember, timedDurationMs) : Promise.resolve(false) }
                     ];
 
                     const numToActivate = Math.floor(Math.random() * 2) + 2;
@@ -1520,16 +1445,17 @@ async function handleInteraction(interaction, dependencies) {
 
                     const randomEmbed = new EmbedBuilder()
                         .setColor(COLORS.WARNING)
-                        .setTitle("🎲 RANDOM ATTACK - CHAOS MODE")
-                        .setDescription(customMsg || `Surprise! **${freshMember.user.username}** has been hit with random trolls! 🎭`)
+                        .setTitle(L("🎲 ZUFALLS-ATTACKE – CHAOS-MODUS", "🎲 RANDOM ATTACK – CHAOS MODE"))
+                        .setDescription(customMsg || L(`Überraschung! **${freshMember.user.username}** hat zufällige Trolls abbekommen! 🎭`,
+                            `Surprise! **${freshMember.user.username}** has been hit with random trolls! 🎭`))
                         .addFields(
-                            { name: 'Target', value: freshMember.user.username, inline: true },
-                            { name: 'Number of Effects', value: `${selected.length}/5`, inline: true },
-                            { name: 'Timed Effects', value: timedDurationLabel, inline: true },
-                            { name: 'Active Effects', value: results.join('\n'), inline: false }
+                            { name: L('Ziel', 'Target'), value: freshMember.user.username, inline: true },
+                            { name: L('Anzahl Effekte', 'Number of effects'), value: `${selected.length}/5`, inline: true },
+                            { name: L('Dauer', 'Timed effects'), value: timedDurationLabel, inline: true },
+                            { name: L('Aktive Effekte', 'Active effects'), value: results.join('\n'), inline: false }
                         )
                         .setThumbnail(freshMember.user.displayAvatarURL())
-                        .setFooter({ text: FOOTERS.TROLL })
+                        .setFooter({ text: trollFooter })
                         .setTimestamp();
 
                     await update({ embeds: [randomEmbed] });
@@ -1538,8 +1464,8 @@ async function handleInteraction(interaction, dependencies) {
             } catch (e) {
                 const errEmbed = new EmbedBuilder()
                     .setColor(COLORS.ERROR)
-                    .setTitle(`${EMOJIS.ERROR} Failed to launch attack`)
-                    .setDescription(e.message || 'Unknown error');
+                    .setTitle(L(`${EMOJIS.ERROR} Attacke konnte nicht starten`, `${EMOJIS.ERROR} Failed to launch attack`))
+                    .setDescription(e.message || unknownError);
                 await update({ embeds: [errEmbed] });
             }
         }
@@ -1551,14 +1477,11 @@ async function handleInteraction(interaction, dependencies) {
             }
 
             if (!freshMember) {
-                const errorEmbed = new (require("discord.js").EmbedBuilder)()
-                    .setColor(0xED4245)
-                    .setTitle("❌ Error")
-                    .setDescription("User not found!");
-                return safeReply(interaction, { embeds: [errorEmbed], flags: [require("discord.js").MessageFlags.Ephemeral] });
+                return safeReply(interaction, { embeds: [buildNotFoundEmbed()], flags: [require("discord.js").MessageFlags.Ephemeral] });
             }
 
-            const update = await deferWithLoading(interaction, `🛑 Stopping Trolls...`, `Stopping all active trolls for **${freshMember.user.username}**...`);
+            const update = await deferWithLoading(interaction, L("🛑 Trolls werden gestoppt …", "🛑 Stopping Trolls..."),
+                L(`Alle Trolls bei **${freshMember.user.username}** werden gestoppt …`, `Stopping all active trolls for **${freshMember.user.username}**...`));
 
             try {
                 const trollKey = getTrollKey(interaction.guild.id, freshMember.id);
@@ -1570,18 +1493,19 @@ async function handleInteraction(interaction, dependencies) {
 
                 const stopEmbed = new (require("discord.js").EmbedBuilder)()
                     .setColor(COLORS.SUCCESS)
-                    .setTitle("🛑 Trolls Stopped")
-                    .setDescription(`All active trolls for **${freshMember.user.username}** have been stopped immediately.`)
+                    .setTitle(L("🛑 Trolls gestoppt", "🛑 Trolls Stopped"))
+                    .setDescription(L(`Alle Trolls bei **${freshMember.user.username}** wurden sofort gestoppt.`,
+                        `All active trolls for **${freshMember.user.username}** have been stopped immediately.`))
                     .setThumbnail(freshMember.user.displayAvatarURL())
-                    .setFooter({ text: 'Chaos paused.' });
+                    .setFooter({ text: L('Chaos pausiert.', 'Chaos paused.') });
 
                 await update({ embeds: [stopEmbed] });
                 incrementStat("presetstop");
             } catch (e) {
                 const errEmbed = new EmbedBuilder()
                     .setColor(COLORS.ERROR)
-                    .setTitle(`${EMOJIS.ERROR} Failed to stop trolls`)
-                    .setDescription(e.message || 'Unknown error');
+                    .setTitle(L(`${EMOJIS.ERROR} Trolls konnten nicht gestoppt werden`, `${EMOJIS.ERROR} Failed to stop trolls`))
+                    .setDescription(e.message || unknownError);
                 await update({ embeds: [errEmbed] });
             }
         }
@@ -1652,30 +1576,6 @@ async function handleInteraction(interaction, dependencies) {
             const devGuild = client.guilds.cache.get(DEV_GUILD_ID) || await client.guilds.fetch(DEV_GUILD_ID).catch(() => null);
             const memberOnDev = devGuild ? await devGuild.members.fetch(interaction.user.id).catch(() => null) : null;
 
-            // Paying users skip the "join our Discord first" hoop entirely —
-            // they already paid, making them jump through an extra loyalty gate
-            // is exactly the kind of friction that makes a purchase feel cheap.
-            if (!memberOnDev && claimTier.claimRequiresDevServer) {
-                const joinEmbed = new (require("discord.js").EmbedBuilder)()
-                    .setColor(0xFEE75C)
-                    .setTitle("🛡️ Shield claim denied")
-                    .setDescription(
-                        `You must be a member of **Unique Bots** to get free shields every `
-                        + `${PRICING.formatDuration(claimTier.shieldClaimCooldownMs)}!`
-                    )
-                    .addFields(
-                        { name: "🔗 Join Unique Bots", value: `[Click here to join](${PRICING.SUPPORT_INVITE})` },
-                        {
-                            name: `${PRICING.TIERS.basic.emoji} Oder Premium holen`,
-                            value: `Mit **${PRICING.TIERS.basic.label}** brauchst du keine Mitgliedschaft — `
-                                 + `und bekommst alle ${PRICING.formatDuration(PRICING.TIERS.basic.shieldClaimCooldownMs)} `
-                                 + `ein Shield statt alle ${PRICING.formatDuration(PRICING.TIERS.free.shieldClaimCooldownMs)}.`,
-                        }
-                    )
-                    .setFooter({ text: "Join Unique Bots and use /claim again!" });
-                return safeReply(interaction, { embeds: [joinEmbed], flags: [require("discord.js").MessageFlags.Ephemeral] });
-            }
-
             const claimCooldownMs = claimTier.shieldClaimCooldownMs;
             const lastClaim = stats.lastDailyClaim || 0;
 
@@ -1691,20 +1591,10 @@ async function handleInteraction(interaction, dependencies) {
 
                 const waitEmbed = new (require("discord.js").EmbedBuilder)()
                     .setColor(0xED4245)
-                    .setTitle("⏱️ Wait!")
-                    .setDescription(`You have already claimed your free shield.\nCome back in **${hours}h ${mins}m**!`);
+                    .setTitle(L("⏱️ Noch nicht!", "⏱️ Wait!"))
+                    .setDescription(L(`Du hast dein kostenloses Shield schon abgeholt.\nKomm in **${hours} Std. ${mins} Min.** wieder!`,
+                        `You have already claimed your free shield.\nCome back in **${hours}h ${mins}m**!`));
 
-                // Only pitch when it's concretely true for THIS user: the wait
-                // they're staring at would already be over on the next tier.
-                const fasterTier = PRICING.nextTierFor(isPremiumUser, isProUser);
-                if (fasterTier && (now - lastClaim) >= fasterTier.shieldClaimCooldownMs) {
-                    waitEmbed.addFields({
-                        name: `${fasterTier.emoji} Mit ${fasterTier.label} wäre das Shield schon da`,
-                        value: `Alle ${PRICING.formatDuration(fasterTier.shieldClaimCooldownMs)} statt alle `
-                             + `${PRICING.formatDuration(claimTier.shieldClaimCooldownMs)} — `
-                             + `ab ${PRICING.formatPrice(fasterTier.priceMonthly)}/Monat.`,
-                    });
-                }
                 return safeReply(interaction, { embeds: [waitEmbed], flags: [require("discord.js").MessageFlags.Ephemeral] });
             }
 
@@ -1742,20 +1632,21 @@ async function handleInteraction(interaction, dependencies) {
                 ...(bonusApplied ? { lastMonthlyBonus: now } : {})
             });
 
-            const nextClaimIn = PRICING.formatDuration(claimCooldownMs);
-            let footerText = `Come back in ${nextClaimIn} for more!`;
+            const nextClaimIn = dur(claimCooldownMs);
+            let footerText = L(`In ${nextClaimIn} gibt es mehr!`, `Come back in ${nextClaimIn} for more!`);
             if (bonusApplied && premiumBonusApplied) {
-                footerText = `💎 Inklusive 10 Booster- + ${monthlyBonus} ${claimTier.label}-Bonus-Shields!`;
+                footerText = L(`💎 Inklusive 10 Booster- und ${monthlyBonus} Monatsbonus-Shields!`, `💎 Includes 10 booster and ${monthlyBonus} monthly bonus shields!`);
             } else if (bonusApplied) {
-                footerText = "💎 Inklusive 10 Bonus-Shields für deinen Server-Boost!";
+                footerText = L("💎 Inklusive 10 Bonus-Shields für deinen Server-Boost!", "💎 Includes 10 bonus shields for your server boost!");
             } else if (premiumBonusApplied) {
-                footerText = `${claimTier.emoji} Inklusive ${monthlyBonus} ${claimTier.label}-Monatsbonus-Shields!`;
+                footerText = L(`🎁 Inklusive ${monthlyBonus} Monatsbonus-Shields!`, `🎁 Includes ${monthlyBonus} monthly bonus shields!`);
             }
 
             const claimEmbed = new (require("discord.js").EmbedBuilder)()
                 .setColor(0x57F287)
-                .setTitle("✅ Shield(s) received!")
-                .setDescription(`You have received **${amount} shield(s)**.\nYou now have a total of: **${stats.shieldsOwned + amount}**`)
+                .setTitle(L("✅ Shield(s) erhalten!", "✅ Shield(s) received!"))
+                .setDescription(L(`Du hast **${amount} Shield(s)** bekommen.\nDu hast jetzt insgesamt: **${stats.shieldsOwned + amount}**`,
+                    `You have received **${amount} shield(s)**.\nYou now have a total of: **${stats.shieldsOwned + amount}**`))
                 .setFooter({ text: footerText });
 
             return safeReply(interaction, { embeds: [claimEmbed], flags: [require("discord.js").MessageFlags.Ephemeral] });
@@ -1767,8 +1658,8 @@ async function handleInteraction(interaction, dependencies) {
             if (stats.shieldsOwned <= 0) {
                 const noShieldsEmbed = new (require("discord.js").EmbedBuilder)()
                     .setColor(0xED4245)
-                    .setTitle("❌ No shields")
-                    .setDescription("You have no shields left in your inventory!\nGet new ones with `/claim` on Unique Bots.");
+                    .setTitle(L("❌ Keine Shields", "❌ No shields"))
+                    .setDescription(L("Du hast keine Shields mehr!\nHol dir neue mit `/claim`.", "You have no shields left!\nGet new ones with `/claim`."));
                 return safeReply(interaction, { embeds: [noShieldsEmbed], flags: [require("discord.js").MessageFlags.Ephemeral] });
             }
 
@@ -1786,21 +1677,13 @@ async function handleInteraction(interaction, dependencies) {
 
             const activeEmbed = new (require("discord.js").EmbedBuilder)()
                 .setColor(0x00FFFF)
-                .setTitle("🛡️ SHIELD ACTIVATED")
-                .setDescription(
-                    `Dein Schutz wurde um **${PRICING.formatDuration(shieldMs)}** verlängert!\n`
-                    + `Läuft ab: <t:${Math.floor(expiry / 1000)}:F>`
-                )
-                .setFooter({ text: `Shields im Inventar: ${stats.shieldsOwned - 1}` });
+                .setTitle(L("🛡️ SHIELD AKTIVIERT", "🛡️ SHIELD ACTIVATED"))
+                .setDescription(L(
+                    `Dein Schutz wurde um **${dur(shieldMs)}** verlängert!\nLäuft ab: <t:${Math.floor(expiry / 1000)}:F>`,
+                    `Your protection was extended by **${dur(shieldMs)}**!\nExpires: <t:${Math.floor(expiry / 1000)}:F>`
+                ))
+                .setFooter({ text: L(`Shields im Vorrat: ${stats.shieldsOwned - 1}`, `Shields in inventory: ${stats.shieldsOwned - 1}`) });
 
-            const strongerTier = PRICING.nextTierFor(isPremiumUser, isProUser);
-            if (strongerTier) {
-                activeEmbed.addFields({
-                    name: `${strongerTier.emoji} Mit ${strongerTier.label} hält dasselbe Shield ${PRICING.formatDuration(strongerTier.shieldDurationMs)}`,
-                    value: `Statt ${PRICING.formatDuration(shieldMs)} — dein Vorrat reicht damit `
-                         + `${(strongerTier.shieldDurationMs / shieldMs).toFixed(1).replace('.', ',')}× so weit.`,
-                });
-            }
 
             return safeReply(interaction, { embeds: [activeEmbed], flags: [require("discord.js").MessageFlags.Ephemeral] });
         }
@@ -1811,16 +1694,16 @@ async function handleInteraction(interaction, dependencies) {
 
             const checkEmbed = new (require("discord.js").EmbedBuilder)()
                 .setColor(isActive ? 0x00FFFF : 0x5865F2)
-                .setTitle("🛡️ Your Shield Status")
+                .setTitle(L("🛡️ Dein Shield-Status", "🛡️ Your Shield Status"))
                 .addFields(
-                    { name: "Inventory", value: `📦 **${stats.shieldsOwned} Shields** available`, inline: true },
-                    { name: "Status", value: isActive ? "✅ **ACTIVE**" : "❌ **INACTIVE**", inline: true }
+                    { name: L("Vorrat", "Inventory"), value: L(`📦 **${stats.shieldsOwned} Shields** verfügbar`, `📦 **${stats.shieldsOwned} shields** available`), inline: true },
+                    { name: "Status", value: isActive ? L("✅ **AKTIV**", "✅ **ACTIVE**") : L("❌ **INAKTIV**", "❌ **INACTIVE**"), inline: true }
                 );
 
             if (isActive) {
-                checkEmbed.addFields({ name: "Expires", value: `<t:${Math.floor(stats.activeShieldExpiry / 1000)}:R> (<t:${Math.floor(stats.activeShieldExpiry / 1000)}:t>)` });
+                checkEmbed.addFields({ name: L("Läuft ab", "Expires"), value: `<t:${Math.floor(stats.activeShieldExpiry / 1000)}:R> (<t:${Math.floor(stats.activeShieldExpiry / 1000)}:t>)` });
             } else {
-                checkEmbed.setDescription("Use `/shield` to activate one of your shields.");
+                checkEmbed.setDescription(L("Mit `/shield` aktivierst du eins deiner Shields.", "Use `/shield` to activate one of your shields."));
             }
 
             return safeReply(interaction, { embeds: [checkEmbed], flags: [require("discord.js").MessageFlags.Ephemeral] });
@@ -1864,20 +1747,22 @@ async function handleInteraction(interaction, dependencies) {
 
                 const summaryEmbed = new (require("discord.js").EmbedBuilder)()
                     .setColor(0x5865F2)
-                    .setTitle("📊 Bot & Server Status")
+                    .setTitle(L("📊 Bot- & Server-Status", "📊 Bot & Server Status"))
                     .setDescription(`**${interaction.guild.name}**`)
                     .addFields(
-                        { name: "🤖 Bot", value: `Online\nPing: **${Math.round(client.ws.ping)}ms**\nUptime: **${uptimeText}**\nVersion: **v${BOT_VERSION}**`, inline: true },
-                        { name: "🌐 Network", value: `Servers: **${client.guilds.cache.size}**\nUsers cached: **${client.users.cache.size}**`, inline: true },
-                        { name: "🎛️ Dashboard", value: `[Open Dashboard](${dashboardUrl})`, inline: true },
+                        { name: "🤖 Bot", value: L(`Online\nPing: **${Math.round(client.ws.ping)} ms**\nLaufzeit: **${uptimeText}**\nVersion: **v${BOT_VERSION}**`,
+                            `Online\nPing: **${Math.round(client.ws.ping)}ms**\nUptime: **${uptimeText}**\nVersion: **v${BOT_VERSION}**`), inline: true },
+                        { name: L("🌐 Netzwerk", "🌐 Network"), value: L(`Server: **${client.guilds.cache.size}**`, `Servers: **${client.guilds.cache.size}**`), inline: true },
+                        { name: "🎛️ Dashboard", value: L(`[Dashboard öffnen](${dashboardUrl})`, `[Open dashboard](${dashboardUrl})`), inline: true },
 
                         { name: "🚀 Elevator", value: `${totalMoves} / ${globalMoves}`, inline: true },
                         { name: "👻 Ghost", value: `${totalGhosts} / ${globalGhosts}`, inline: true },
-                        { name: "🔇 Silent Post", value: `${totalSilent} / ${globalSilent}`, inline: true },
+                        { name: L("🔇 Stille Post", "🔇 Silent Post"), value: `${totalSilent} / ${globalSilent}`, inline: true },
                         { name: "🪞 Mirror", value: `${totalMirror} / ${globalMirror}`, inline: true },
-                        { name: "📞 Deafen", value: `${totalDeaf} / ${globalDeaf}`, inline: true }
+                        { name: L("📞 Tote Leitung", "📞 Deafen"), value: `${totalDeaf} / ${globalDeaf}`, inline: true }
                     )
-                    .setFooter({ text: "Troll counts show server / global. Use /status @user for user details." });
+                    .setFooter({ text: L("Zahlen: dieser Server / alle Server. Mit /status @user siehst du Details zu einer Person.",
+                        "Counts show this server / all servers. Use /status @user for user details.") });
 
                 return safeReply(interaction, { embeds: [summaryEmbed], flags: [require("discord.js").MessageFlags.Ephemeral] });
             }
@@ -1900,9 +1785,9 @@ async function handleInteraction(interaction, dependencies) {
             const statuses = [
                 { name: "🚀 Elevator", active: activeMoves.has(trollKey), detail: moveRemainingText },
                 { name: "👻 Ghost", active: activeGhosts.has(trollKey) },
-                { name: "🔇 Silent Post", active: activeSilentPost.has(trollKey) },
+                { name: L("🔇 Stille Post", "🔇 Silent Post"), active: activeSilentPost.has(trollKey) },
                 { name: "🪞 Mirror", active: activeMirror.has(trollKey) },
-                { name: "📞 Deafen", active: activeDeafTroll.has(trollKey) }
+                { name: L("📞 Tote Leitung", "📞 Deafen"), active: activeDeafTroll.has(trollKey) }
             ];
 
             const activeList = statuses
@@ -1913,19 +1798,19 @@ async function handleInteraction(interaction, dependencies) {
             const stats = getUserStats(freshMember.id);
             const shieldActive = (stats?.activeShieldExpiry || 0) > Date.now();
             const shieldText = shieldActive
-                ? `🛡️ Active until <t:${Math.floor(stats.activeShieldExpiry / 1000)}:R>`
-                : "🛡️ Inactive";
+                ? L(`🛡️ Aktiv bis <t:${Math.floor(stats.activeShieldExpiry / 1000)}:R>`, `🛡️ Active until <t:${Math.floor(stats.activeShieldExpiry / 1000)}:R>`)
+                : L("🛡️ Inaktiv", "🛡️ Inactive");
 
             const premiumBadge = "";
 
             const userEmbed = new (require("discord.js").EmbedBuilder)()
                 .setColor(0x5865F2)
                 .setTitle("📊 Status")
-                .setDescription(`**User:** ${freshMember.user.username}${premiumBadge}`)
+                .setDescription(L(`**Person:** ${freshMember.user.username}${premiumBadge}`, `**User:** ${freshMember.user.username}${premiumBadge}`))
                 .addFields(
-                    { name: "Active", value: activeList.length ? activeList.join("\n") : "None", inline: false },
-                    { name: "Inactive", value: inactiveList.length ? inactiveList.join("\n") : "None", inline: false },
-                    { name: "Shields", value: `Inventory: **${stats.shieldsOwned}**\n${shieldText}`, inline: false }
+                    { name: L("Aktiv", "Active"), value: activeList.length ? activeList.join("\n") : L("Keine", "None"), inline: false },
+                    { name: L("Inaktiv", "Inactive"), value: inactiveList.length ? inactiveList.join("\n") : L("Keine", "None"), inline: false },
+                    { name: "Shields", value: L(`Vorrat: **${stats.shieldsOwned}**\n${shieldText}`, `Inventory: **${stats.shieldsOwned}**\n${shieldText}`), inline: false }
                 )
                 .setThumbnail(freshMember.user.displayAvatarURL());
 
@@ -1940,11 +1825,13 @@ async function handleInteraction(interaction, dependencies) {
             const embed = new EmbedBuilder()
                 .setColor(0x667eea)
                 .setTitle("🌐 Bonk Dashboard")
-                .setDescription("Dashboard öffnen, Server konfigurieren und Stats prüfen.")
+                .setDescription(L("Dashboard öffnen, Server einrichten und Statistiken ansehen.", "Open the dashboard, set up your server and check stats."))
                 .addFields(
-                    { name: "Dashboard", value: `[Öffnen](${dashboardUrl})`, inline: true },
-                    { name: "Server Setup", value: `[Portal](${serverUrl})`, inline: true },
-                    { name: "Zugriff", value: isAdmin ? "Du bist Server-Admin und kannst Server-Einstellungen verwalten." : "Login zeigt dir deine verfügbaren Server und Infos.", inline: false }
+                    { name: "Dashboard", value: L(`[Öffnen](${dashboardUrl})`, `[Open](${dashboardUrl})`), inline: true },
+                    { name: L("Server-Einrichtung", "Server setup"), value: `[Portal](${serverUrl})`, inline: true },
+                    { name: L("Zugriff", "Access"), value: isAdmin
+                        ? L("Du bist Server-Admin und kannst die Einstellungen verwalten.", "You're a server admin and can manage the settings.")
+                        : L("Nach dem Login siehst du deine Server.", "After logging in you'll see your servers."), inline: false }
                 )
                 .setTimestamp();
 
@@ -1953,156 +1840,92 @@ async function handleInteraction(interaction, dependencies) {
 
         if (interaction.commandName === "setup") {
             const config = getGuildConfig(interaction.guildId);
-            const modules = config.modules || {};
             const guildId = interaction.guildId;
             const me = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
             const perms = me?.permissions;
 
-            const moduleLine = (key, label, fallback = false) => {
-                const enabled = parseBoolean(modules[key], fallback);
-                return `${enabled ? "✅" : "⚪"} ${label}`;
-            };
-
+            // Rechte, die die Troll-Befehle wirklich brauchen.
             const permissionChecks = [
-                ["View Channels", PermissionsBitField.Flags.ViewChannel],
-                ["Send Messages", PermissionsBitField.Flags.SendMessages],
-                ["Manage Messages", PermissionsBitField.Flags.ManageMessages],
-                ["Manage Roles", PermissionsBitField.Flags.ManageRoles],
-                ["Manage Channels", PermissionsBitField.Flags.ManageChannels],
-                ["Moderate Members", PermissionsBitField.Flags.ModerateMembers],
-                ["Move Members", PermissionsBitField.Flags.MoveMembers],
-                ["Mute Members", PermissionsBitField.Flags.MuteMembers],
-                ["Deafen Members", PermissionsBitField.Flags.DeafenMembers],
+                [L("Kanäle sehen", "View Channels"), PermissionsBitField.Flags.ViewChannel],
+                [L("Nachrichten senden", "Send Messages"), PermissionsBitField.Flags.SendMessages],
+                [L("Mitglieder verschieben", "Move Members"), PermissionsBitField.Flags.MoveMembers],
+                [L("Mitglieder stummschalten", "Mute Members"), PermissionsBitField.Flags.MuteMembers],
+                [L("Mitglieder taub schalten", "Deafen Members"), PermissionsBitField.Flags.DeafenMembers],
+                [L("Spitznamen verwalten", "Manage Nicknames"), PermissionsBitField.Flags.ManageNicknames],
             ];
             const missingPerms = permissionChecks
                 .filter(([, flag]) => !(perms?.has(flag) ?? false))
-                .map(([label]) => `⚠️ ${label}`)
-                .slice(0, 6);
-
-            // Build granular next-step hints based on what is missing
-            const nextSteps = [];
-            if (!config.adminRoleId) nextSteps.push(`⚠️ **Admin-Rolle fehlt** — [Server Setup öffnen](${dashboardPageUrl("serverconfig", { guildId })})`);
-            if (!parseBoolean(modules.welcome)) nextSteps.push(`⚪ **Welcome-Modul deaktiviert** — [Jetzt aktivieren](${dashboardPageUrl("modules", { guildId })})`);
-            else if (!config.welcome?.channelId && !config.welcome?.welcomeChannelId) nextSteps.push(`⚠️ **Welcome-Channel nicht gesetzt** — [Welcome konfigurieren](${dashboardPageUrl("welcome", { guildId })})`);
-            if (!parseBoolean(modules.logging)) nextSteps.push(`⚪ **Logging-Modul deaktiviert** — [Jetzt aktivieren](${dashboardPageUrl("modules", { guildId })})`);
-            else if (!config.logging?.channelId) nextSteps.push(`⚠️ **Log-Channel nicht gesetzt** — [Logging konfigurieren](${dashboardPageUrl("logging", { guildId })})`);
-            if (!parseBoolean(modules.tickets)) nextSteps.push(`⚪ **Ticket-Modul deaktiviert** — [Jetzt aktivieren](${dashboardPageUrl("modules", { guildId })})`);
-            else if (!config.tickets?.staffRoleId) nextSteps.push(`⚠️ **Ticket-Staff-Rolle fehlt** — [Tickets konfigurieren](${dashboardPageUrl("tickets", { guildId })})`);
-            else if (!config.tickets?.panelMessageId) nextSteps.push(`⚪ **Ticket-Panel noch nicht gepostet** — [Panel senden](${dashboardPageUrl("tickets", { guildId })})`);
-            if (missingPerms.length) nextSteps.push(`🔒 **Bot fehlen Berechtigungen** — Gib dem Bot Administrator-Rechte oder füge die fehlenden Berechtigungen manuell hinzu.`);
+                .map(([label]) => `⚠️ ${label}`);
 
             const setupItems = [
-                config.adminRoleId ? "✅ Dashboard Admin-Rolle gesetzt" : "⚠️ Dashboard Admin-Rolle fehlt",
-                config.trollRoleId ? "✅ Troll-Rolle gesetzt" : "⚪ Troll-Rolle (optional)",
-                config.roleId ? "✅ Auto-Move Rolle gesetzt" : "⚪ Auto-Move Rolle (optional)",
-                (config.welcome?.welcomeChannelId || config.welcome?.channelId) ? "✅ Welcome-Channel gesetzt" : "⚪ Welcome-Channel fehlt",
-                config.tickets?.staffRoleId ? "✅ Ticket Staff-Rolle gesetzt" : "⚪ Ticket Staff-Rolle fehlt",
-                config.tickets?.panelMessageId ? "✅ Ticket-Panel aktiv" : "⚪ Ticket-Panel nicht gepostet",
+                config.trollRoleId
+                    ? L(`✅ Troll-Rolle: <@&${config.trollRoleId}>`, `✅ Troll role: <@&${config.trollRoleId}>`)
+                    : L("⚠️ Troll-Rolle fehlt – `/settrollrole`", "⚠️ Troll role missing – `/settrollrole`"),
+                config.roleId
+                    ? L(`✅ Auto-Move-Rolle: <@&${config.roleId}>`, `✅ Auto-move role: <@&${config.roleId}>`)
+                    : L("⚪ Auto-Move-Rolle (optional) – `/setrole`", "⚪ Auto-move role (optional) – `/setrole`"),
             ];
 
-            const overallOk = missingPerms.length === 0 && nextSteps.filter(s => s.startsWith("⚠️")).length === 0;
+            const overallOk = missingPerms.length === 0 && Boolean(config.trollRoleId);
 
             const embed = new EmbedBuilder()
                 .setColor(missingPerms.length ? 0xFF6B6B : overallOk ? 0x51cf66 : 0xFEE75C)
-                .setTitle(`${overallOk ? "✅" : "🧙"} Bonk Setup: ${interaction.guild.name}`)
+                .setTitle(`${overallOk ? "✅" : "🧙"} ${L("Bonk-Einrichtung", "Bonk setup")}: ${interaction.guild.name}`)
                 .setDescription(overallOk
-                    ? "Dein Server ist vollständig eingerichtet! 🎉"
-                    : "Hier sind die noch offenen Punkte für deinen Server.")
+                    ? L("Alles eingerichtet – viel Spaß! 🎉", "All set up – have fun! 🎉")
+                    : L("Hier ist noch etwas offen:", "A few things are still missing:"))
                 .addFields(
+                    { name: L("Einrichtung", "Setup"), value: setupItems.join("\n"), inline: false },
                     {
-                        name: "Module",
-                        value: [
-                            moduleLine("moderation", "Moderation", true),
-                            moduleLine("automod", "AutoMod"),
-                            moduleLine("leveling", "Leveling"),
-                            moduleLine("welcome", "Welcome"),
-                            moduleLine("reactionRoles", "Reaction Roles"),
-                            moduleLine("tickets", "Tickets"),
-                            moduleLine("logging", "Logging"),
-                            moduleLine("fun", "Fun", true),
-                        ].join("\n"),
-                        inline: true,
-                    },
-                    {
-                        name: "Konfiguration",
-                        value: setupItems.join("\n"),
-                        inline: true,
-                    },
-                    {
-                        name: "Fehlende Berechtigungen",
-                        value: missingPerms.length ? missingPerms.join("\n") : "✅ Alles OK",
+                        name: L("Fehlende Bot-Rechte", "Missing bot permissions"),
+                        value: missingPerms.length
+                            ? `${missingPerms.join("\n")}\n${L("Gib dem Bot diese Rechte in den Server-Einstellungen.", "Grant these in your server settings.")}`
+                            : L("✅ Alles OK", "✅ All good"),
                         inline: false,
                     },
-                    ...(nextSteps.length ? [{
-                        name: `Nächste Schritte (${nextSteps.length})`,
-                        value: nextSteps.slice(0, 6).join("\n"),
-                        inline: false,
-                    }] : []),
                     {
                         name: "Dashboard",
                         value: [
                             `[📊 Portal](${dashboardPageUrl("portal", { guildId })})`,
-                            `[🧩 Module](${dashboardPageUrl("modules", { guildId })})`,
-                            `[⚙️ Server Setup](${dashboardPageUrl("serverconfig", { guildId })})`,
+                            `[⚙️ ${L("Einstellungen", "Settings")}](${dashboardPageUrl("serverconfig", { guildId })})`,
                         ].join(" • "),
                         inline: false,
                     }
                 )
-                .setFooter({ text: "Tipp: /serverinfo zeigt Server-Statistiken. /help zeigt User-Befehle." })
+                .setFooter({ text: L("Tipp: /help zeigt alle Befehle.", "Tip: /help shows all commands.") })
                 .setTimestamp();
 
             return safeReply(interaction, { embeds: [embed], flags: [MessageFlags.Ephemeral] });
         }
 
         if (interaction.commandName === "serverinfo") {
-            const config = getGuildConfig(interaction.guildId);
-            const modules = config.modules || {};
             const me = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
             const perms = me?.permissions;
-            const moduleLine = (key, label, fallback = false) => {
-                const enabled = parseBoolean(modules[key], fallback);
-                return `${enabled ? "✅" : "⚪"} ${label}`;
-            };
             const counts = {
                 text: interaction.guild.channels.cache.filter(channel => channel.type === 0).size,
                 voice: interaction.guild.channels.cache.filter(channel => channel.type === 2).size,
                 roles: Math.max(0, interaction.guild.roles.cache.size - 1),
             };
-            const keyPerms = [
-                perms?.has(PermissionsBitField.Flags.ManageMessages) ? "✅ Manage Messages" : "⚠️ Manage Messages",
-                perms?.has(PermissionsBitField.Flags.ManageChannels) ? "✅ Manage Channels" : "⚠️ Manage Channels",
-                perms?.has(PermissionsBitField.Flags.ModerateMembers) ? "✅ Moderate Members" : "⚠️ Moderate Members",
-                perms?.has(PermissionsBitField.Flags.ManageRoles) ? "✅ Manage Roles" : "⚠️ Manage Roles",
-            ];
+            const permLine = (flag, de, en) => `${perms?.has(flag) ? "✅" : "⚠️"} ${L(de, en)}`;
             const embed = new EmbedBuilder()
                 .setColor(0x667eea)
                 .setTitle(`🏰 ${interaction.guild.name}`)
                 .setThumbnail(interaction.guild.iconURL({ size: 128 }))
                 .addFields(
-                    { name: "Members", value: String(interaction.guild.memberCount || 0), inline: true },
-                    { name: "Channels", value: `${counts.text} text\n${counts.voice} voice`, inline: true },
-                    { name: "Roles", value: String(counts.roles), inline: true },
+                    { name: L("Mitglieder", "Members"), value: String(interaction.guild.memberCount || 0), inline: true },
+                    { name: L("Kanäle", "Channels"), value: L(`${counts.text} Text\n${counts.voice} Voice`, `${counts.text} text\n${counts.voice} voice`), inline: true },
+                    { name: L("Rollen", "Roles"), value: String(counts.roles), inline: true },
                     {
-                        name: "Modules",
+                        name: L("Bot-Rechte", "Bot permissions"),
                         value: [
-                            moduleLine("moderation", "Moderation", true),
-                            moduleLine("automod", "AutoMod"),
-                            moduleLine("leveling", "Leveling"),
-                            moduleLine("welcome", "Welcome"),
-                            moduleLine("reactionRoles", "Reaction Roles"),
-                            moduleLine("tickets", "Tickets"),
-                            moduleLine("logging", "Logging"),
-                            moduleLine("tempVoice", "Temp Voice"),
-                            moduleLine("social", "Social Alerts"),
+                            permLine(PermissionsBitField.Flags.MoveMembers, "Mitglieder verschieben", "Move Members"),
+                            permLine(PermissionsBitField.Flags.MuteMembers, "Mitglieder stummschalten", "Mute Members"),
+                            permLine(PermissionsBitField.Flags.DeafenMembers, "Mitglieder taub schalten", "Deafen Members"),
+                            permLine(PermissionsBitField.Flags.ManageNicknames, "Spitznamen verwalten", "Manage Nicknames"),
                         ].join("\n"),
                         inline: true,
                     },
-                    { name: "Bot Permissions", value: keyPerms.join("\n"), inline: true },
-                    {
-                        name: "Dashboard",
-                        value: `[Open](${dashboardPageUrl("portal")})`,
-                        inline: false,
-                    }
+                    { name: "Dashboard", value: L(`[Öffnen](${dashboardPageUrl("portal")})`, `[Open](${dashboardPageUrl("portal")})`), inline: false }
                 )
                 .setFooter({ text: `Server ID: ${interaction.guildId}` })
                 .setTimestamp();
@@ -2927,8 +2750,8 @@ async function handleInteraction(interaction, dependencies) {
                 userPrefs.setTrollColor(interaction.user.id, null);
                 const resetEmbed = new EmbedBuilder()
                     .setColor(COLORS.INFO)
-                    .setTitle("🎨 Farbe zurückgesetzt")
-                    .setDescription("Deine Troll-Embeds nutzen wieder die Standardfarben.");
+                    .setTitle(L("🎨 Farbe zurückgesetzt", "🎨 Colour reset"))
+                    .setDescription(L("Deine Troll-Embeds nutzen wieder die Standardfarben.", "Your troll embeds use the default colours again."));
                 return safeReply(interaction, { embeds: [resetEmbed], flags: [MessageFlags.Ephemeral] });
             }
 
@@ -2936,8 +2759,8 @@ async function handleInteraction(interaction, dependencies) {
             if (!match) {
                 const badEmbed = new EmbedBuilder()
                     .setColor(COLORS.ERROR || 0xED4245)
-                    .setTitle("❌ Ungültige Farbe")
-                    .setDescription("Bitte einen 6-stelligen Hex-Code angeben, z.B. `#ff0055`.");
+                    .setTitle(L("❌ Ungültige Farbe", "❌ Invalid colour"))
+                    .setDescription(L("Bitte einen 6-stelligen Hex-Code angeben, z.B. `#ff0055`.", "Please enter a 6-digit hex code, e.g. `#ff0055`."));
                 return safeReply(interaction, { embeds: [badEmbed], flags: [MessageFlags.Ephemeral] });
             }
 
@@ -2946,8 +2769,9 @@ async function handleInteraction(interaction, dependencies) {
 
             const okEmbed = new EmbedBuilder()
                 .setColor(color)
-                .setTitle("🎨 Farbe gesetzt")
-                .setDescription(`Deine Troll-Embeds erscheinen ab jetzt in **#${match[1].toLowerCase()}**.\nSo sieht das aus.`);
+                .setTitle(L("🎨 Farbe gesetzt", "🎨 Colour set"))
+                .setDescription(L(`Deine Troll-Embeds erscheinen ab jetzt in **#${match[1].toLowerCase()}**.\nSo sieht das aus.`,
+                    `Your troll embeds will now use **#${match[1].toLowerCase()}**.\nThis is what it looks like.`));
             return safeReply(interaction, { embeds: [okEmbed], flags: [MessageFlags.Ephemeral] });
         }
 
@@ -2970,16 +2794,17 @@ async function handleInteraction(interaction, dependencies) {
 
             const settingsEmbed = new (require("discord.js").EmbedBuilder)()
                 .setColor(enabled ? COLORS.SUCCESS : COLORS.WARNING)
-                .setTitle("📬 Notification Settings")
-                .setDescription(enabled 
-                    ? "You will now receive DMs when you're being trolled! 👻"
-                    : "You will NOT receive DMs when you're being trolled.")
+                .setTitle(L("📬 Benachrichtigungen", "📬 Notification Settings"))
+                .setDescription(enabled
+                    ? L("Du bekommst jetzt eine DM, wenn du getrollt wirst! 👻", "You will now receive DMs when you're being trolled! 👻")
+                    : L("Du bekommst **keine** DMs mehr, wenn du getrollt wirst.", "You will NOT receive DMs when you're being trolled."))
                 .addFields({
                     name: "Status",
-                    value: enabled ? `${EMOJIS.ACTIVE} Notifications ON` : `${EMOJIS.INACTIVE} Notifications OFF`,
+                    value: enabled ? L(`${EMOJIS.ACTIVE} Benachrichtigungen AN`, `${EMOJIS.ACTIVE} Notifications ON`)
+                        : L(`${EMOJIS.INACTIVE} Benachrichtigungen AUS`, `${EMOJIS.INACTIVE} Notifications OFF`),
                     inline: true
                 })
-                .setFooter({ text: "Privacy-first: DM notifications are opt-in only" })
+                .setFooter({ text: L("Datenschutz zuerst: DMs gibt es nur, wenn du sie einschaltest", "Privacy-first: DM notifications are opt-in only") })
                 .setTimestamp();
 
             return safeReply(interaction, { embeds: [settingsEmbed], flags: [MessageFlags.Ephemeral] });
@@ -2992,11 +2817,11 @@ async function handleInteraction(interaction, dependencies) {
 
             const msgEmbed = new EmbedBuilder()
                 .setColor(msg ? COLORS.SUCCESS : COLORS.WARNING)
-                .setTitle("👑 Custom Troll Message")
+                .setTitle(L("✍️ Eigene Troll-Nachricht", "✍️ Custom Troll Message"))
                 .setDescription(msg
-                    ? `Your custom message has been set:\n> *${msg}*`
-                    : "Your custom troll message has been **reset** to the default.")
-                .setFooter({ text: "Pro Feature • Your message appears when you start any troll" })
+                    ? L(`Deine Nachricht ist gesetzt:\n> *${msg}*`, `Your custom message has been set:\n> *${msg}*`)
+                    : L("Deine Troll-Nachricht wurde auf den Standard **zurückgesetzt**.", "Your custom troll message has been **reset** to the default."))
+                .setFooter({ text: L("Erscheint, wenn du einen Troll startest", "Appears when you start any troll") })
                 .setTimestamp();
 
             return safeReply(interaction, { embeds: [msgEmbed], flags: [MessageFlags.Ephemeral] });
@@ -3103,15 +2928,15 @@ async function handleInteraction(interaction, dependencies) {
             const topggUrl = "https://top.gg/bot/1487187616674611321";
             const inviteEmbed = new EmbedBuilder()
                 .setColor(0x667eea)
-                .setTitle("📨 Invite Bonk")
-                .setDescription("Add Bonk to your server and start using all features! 😈")
+                .setTitle(L("📨 Bonk einladen", "📨 Invite Bonk"))
+                .setDescription(L("Hol Bonk auf deinen Server – alle Funktionen sind kostenlos! 😈", "Add Bonk to your server – every feature is free! 😈"))
                 .addFields(
-                    { name: "🚀 Invite Link", value: `[Click here to invite the bot](${inviteUrl})`, inline: false },
-                    { name: "⭐ Vote on top.gg", value: `[Vote & leave a review](${topggUrl})`, inline: false },
-                    { name: "🌐 Dashboard", value: `[Bonk Dashboard öffnen](${dashboardBaseUrl()}/) — Stats & Settings`, inline: false },
-                    { name: "💬 Support Server", value: "[Join for help & updates](https://discord.gg/zfzDHKcWDx)", inline: false }
+                    { name: L("🚀 Einladungslink", "🚀 Invite link"), value: L(`[Hier klicken, um den Bot einzuladen](${inviteUrl})`, `[Click here to invite the bot](${inviteUrl})`), inline: false },
+                    { name: L("⭐ Auf top.gg voten", "⭐ Vote on top.gg"), value: L(`[Voten & Bewertung schreiben](${topggUrl})`, `[Vote & leave a review](${topggUrl})`), inline: false },
+                    { name: "🌐 Dashboard", value: L(`[Bonk-Dashboard öffnen](${dashboardBaseUrl()}/)`, `[Open the Bonk dashboard](${dashboardBaseUrl()}/)`), inline: false },
+                    { name: L("💬 Support-Server", "💬 Support server"), value: L(`[Hilfe & Neuigkeiten](${PRICING.SUPPORT_INVITE})`, `[Help & updates](${PRICING.SUPPORT_INVITE})`), inline: false }
                 )
-                .setFooter({ text: "Thanks for supporting Bonk! 🎉" });
+                .setFooter({ text: L("Danke, dass du Bonk unterstützt! 🎉", "Thanks for supporting Bonk! 🎉") });
             return safeReply(interaction, { embeds: [inviteEmbed], flags: [MessageFlags.Ephemeral] });
         }
 
@@ -3493,7 +3318,8 @@ if (process.env.ZITAT_BOT_TOKEN && process.env.ZITAT_API_URL) {
 }
 
 module.exports = {
-    commands,
+    // Abgeschaltete Befehle raus, EN-Beschreibungen plus DE-Uebersetzung rein.
+    commands: localizeCommands(commands),
     handleInteraction,
     handleQuoteContextMenu
 };

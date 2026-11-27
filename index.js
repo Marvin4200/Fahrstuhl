@@ -86,6 +86,7 @@ const MetricsCollector = require("./utils/metricsCollector");
 const GuildAwareCooldown = require("./utils/guildAwareCooldown");
 const notificationManager = require("./utils/notificationManager");
 const { createOpsAlertManager } = require("./utils/opsAlertManager");
+const { langOf, makeL } = require("./utils/i18n");
 const token = process.env.TOKEN;
 const OWNER_ID = process.env.OWNER_ID || "740958995887685696";
 const CLIENT_ID = "1487187616674611321";
@@ -1648,24 +1649,25 @@ client.on("guildCreate", async (guild) => {
         if (!setupDone && !reminderSentAt) {
             const ownerMember = await guild.fetchOwner().catch(() => null);
             if (ownerMember?.user) {
+                const L = makeL(langOf(guild.preferredLocale));
                 const setupUrl = buildDashboardSetupUrl(guild.id);
                 const reminderEmbed = new EmbedBuilder()
                     .setColor(0x5865f2)
-                    .setTitle("👋 You have unfinished setup")
-                    .setDescription(
-                        `It looks like setup isn't complete yet for **${guild.name}**.\n\n` +
-                        "Click below to finish setup in the dashboard (roles, modules, logging and more)."
-                    )
+                    .setTitle(L("👋 Bonk ist noch nicht eingerichtet", "👋 You have unfinished setup"))
+                    .setDescription(L(
+                        `Auf **${guild.name}** fehlt noch die Einrichtung.\n\nLeg mit \`/settrollrole\` fest, wer trollen darf, oder richte alles im Dashboard ein.`,
+                        `It looks like setup isn't complete yet for **${guild.name}**.\n\nUse \`/settrollrole\` to choose who can troll, or finish setup in the dashboard.`
+                    ))
                     .addFields(
                         { name: "Server", value: `${guild.name}\n\`${guild.id}\``, inline: true },
-                        { name: "Status", value: "Setup not detected", inline: true }
+                        { name: "Status", value: L("Noch nicht eingerichtet", "Setup not detected"), inline: true }
                     )
-                    .setFooter({ text: "Bonk Setup Reminder" })
+                    .setFooter({ text: L("Bonk-Einrichtung", "Bonk setup reminder") })
                     .setTimestamp();
 
                 const row = new ActionRowBuilder().addComponents(
                     new ButtonBuilder()
-                        .setLabel("Complete Setup")
+                        .setLabel(L("Einrichtung abschließen", "Complete Setup"))
                         .setStyle(ButtonStyle.Link)
                         .setURL(setupUrl)
                 );
@@ -1692,47 +1694,64 @@ client.on("guildCreate", async (guild) => {
             .filter(c => c.isTextBased() && !c.isThread())
             .sort((a, b) => a.position - b.position);
 
+        const L = makeL(langOf(guild.preferredLocale));
+        const tier = PRICING.TIERS.pro;
+        const dur = (ms) => PRICING.formatDuration(ms, langOf(guild.preferredLocale));
         const welcomeEmbed = new EmbedBuilder()
             .setColor(0x667eea)
-            .setTitle("🚀 Bonk - Welcome!")
-            .setDescription("Thanks for adding me to your server! 🎉 I'm here to make your Discord voice channels more fun and chaotic!")
+            .setTitle(L("🔨 Bonk – Willkommen!", "🔨 Bonk – Welcome!"))
+            .setDescription(L("Danke fürs Einladen! 🎉 Ich bringe Chaos in eure Voice-Channels.",
+                "Thanks for adding me! 🎉 I'm here to bring some chaos to your voice channels."))
             .addFields(
                 {
-                    name: "⚡ QUICK START (30 seconds)",
-                    value: "1️⃣ Run `/settrollrole @RoleName` (admin only) - Choose who can use troll commands\n" +
-                        "2️⃣ Run `/setrole @RoleName` - Members with this role get auto-moved\n" +
-                        "3️⃣ Run `/help` for all available commands\n" +
-                        "4️⃣ Use troll commands like `/elevator @user` to start the fun!",
+                    name: L("⚡ SCHNELLSTART (30 Sekunden)", "⚡ QUICK START (30 seconds)"),
+                    value: L(
+                        "1️⃣ `/settrollrole @Rolle` (nur Admins) – wer trollen darf\n" +
+                        "2️⃣ `/setrole @Rolle` – Mitglieder damit werden automatisch verschoben\n" +
+                        "3️⃣ `/help` – alle Befehle\n" +
+                        "4️⃣ `/elevator @user` – los geht's!",
+                        "1️⃣ `/settrollrole @Role` (admin only) – who can use troll commands\n" +
+                        "2️⃣ `/setrole @Role` – members with this role get auto-moved\n" +
+                        "3️⃣ `/help` – all commands\n" +
+                        "4️⃣ `/elevator @user` – let the fun begin!"
+                    ),
                     inline: false
                 },
                 {
-                    name: "🎮 What I Can Do",
-                    value: "**Voice Effects:**\n" +
-                        "• 🚀 **Elevator** - Randomly move users through voice channels for 30 seconds\n" +
-                        "• 👻 **Ghost** - Timed haunting for 10 minutes\n" +
-                        "• 🔇 **Mute** - Timed random mute bursts\n" +
-                        "• 🪞 **Mirror** - Mirror a user's name for a timed duration\n" +
-                        "• 📞 **Deafen** - Timed random deafen bursts\n" +
-                        "• 💥 **Presets** - Combine multiple effects at once\n" +
-                        "• 🛡️ **Shields** - Protect yourself from being trolled!",
+                    name: L("🎮 Was ich kann", "🎮 What I can do"),
+                    value: L(
+                        "• 🚀 **Elevator** – schickt Leute zufällig durch die Voice-Channels\n" +
+                        `• 👻 **Ghost** – spukt ${dur(tier.trollDurationMs)} lang\n` +
+                        "• 🔇 **Mute** – zufällige Mute-Schübe\n" +
+                        "• 🪞 **Mirror** – spiegelt jemanden\n" +
+                        "• 📞 **Deafen** – zufällige Taub-Schübe\n" +
+                        "• 💥 **Presets** – mehrere Effekte auf einmal\n" +
+                        "• 🛡️ **Shields** – Schutz vor Trolls",
+                        "• 🚀 **Elevator** – moves users randomly through voice channels\n" +
+                        `• 👻 **Ghost** – haunts someone for ${dur(tier.trollDurationMs)}\n` +
+                        "• 🔇 **Mute** – random mute bursts\n" +
+                        "• 🪞 **Mirror** – mirrors someone\n" +
+                        "• 📞 **Deafen** – random deafen bursts\n" +
+                        "• 💥 **Presets** – several effects at once\n" +
+                        "• 🛡️ **Shields** – protection from trolls"
+                    ),
                     inline: false
                 },
                 {
-                    name: "🛡️ SHIELD SYSTEM (Free Protection!)",
-                    value: `Use \`/claim\` to get **free shields every ${PRICING.formatDuration(PRICING.TIERS.pro.shieldClaimCooldownMs)}**!\n` +
-                        `→ Use \`/shield\` to activate ${PRICING.formatDuration(PRICING.TIERS.pro.shieldDurationMs)} immunity\n` +
-                        "→ Use `/checkshield` to see your status\n" +
-                        `→ **+${PRICING.TIERS.pro.monthlyBonusShields} Bonus-Shields pro Monat für alle**`,
+                    name: L("🛡️ SHIELDS (kostenloser Schutz)", "🛡️ SHIELDS (free protection)"),
+                    value: L(
+                        `\`/claim\` – ein kostenloses Shield alle ${dur(tier.shieldClaimCooldownMs)}\n\`/shield\` – ${dur(tier.shieldDurationMs)} immun\n\`/checkshield\` – dein Status`,
+                        `\`/claim\` – a free shield every ${dur(tier.shieldClaimCooldownMs)}\n\`/shield\` – ${dur(tier.shieldDurationMs)} of immunity\n\`/checkshield\` – your status`
+                    ),
                     inline: false
                 },
                 {
-                    name: "💬 Support & Community",
-                    value: "📎 **Support Server:** discord.gg/zfzDHKcWDx\n" +
-                        "Need help? Have ideas? Found a bug? Come hang out with us!",
+                    name: L("💬 Support", "💬 Support"),
+                    value: L(`Fragen, Ideen oder Bugs? ${PRICING.SUPPORT_INVITE}`, `Questions, ideas or bugs? ${PRICING.SUPPORT_INVITE}`),
                     inline: false
                 }
             )
-            .setFooter({ text: "Run /help for detailed command list • Have fun! 😈" })
+            .setFooter({ text: L("/help zeigt alle Befehle • Viel Spaß! 😈", "Run /help for all commands • Have fun! 😈") })
             .setTimestamp();
 
         let sent = false;
@@ -3085,91 +3104,19 @@ client.on("interactionCreate", async (interaction) => {
             }
 
             if (interaction.customId.startsWith('help_')) {
-                const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
-                const config = getGuildConfig(interaction.guild.id);
-                const roleDisplay = config.roleId ? `<@&${config.roleId}>` : "❌ Not set";
-                const trollRoleDisplay = config.trollRoleId ? `<@&${config.trollRoleId}>` : "❌ Not set";
-
-                const embeds = {
-                    setup: new EmbedBuilder()
-                        .setColor(0x5865F2)
-                        .setTitle('⚙️ SETUP (Required First!)')
-                        .setDescription('Admins must run these commands first:')
-                        .addFields(
-                            { name: '1️⃣ /settrollrole @role', value: '🔐 Choose who can use troll commands\n*(Admin-only)*' },
-                            { name: '2️⃣ /setrole @role', value: '🚀 Members with this role auto-move in voice\n*(Troll role required)*' },
-                            { name: '📋 Current Setup', value: `**Troll Role:** ${trollRoleDisplay}\n**Auto-Move Role:** ${roleDisplay}` }
-                        ),
-                    trolls: new EmbedBuilder()
-                        .setColor(0xED4245)
-                        .setTitle('😈 TROLL COMMANDS')
-                        .setDescription('All the fun stuff! (Requires troll role)')
-                        .addFields(
-                            { name: '🚀 /elevator @user', value: 'Move user randomly for 30 seconds' },
-                            { name: '👻 /ghost @user', value: 'Haunt user - 1m Free, 5m Premium, 10m Pro' },
-                            { name: '🔇 /mute @user', value: 'Randomly mute user - 1m Free, 5m Premium, 10m Pro' },
-                            { name: '🪞 /mirror @user', value: 'Mirror user identity - 1m Free, 5m Premium, 10m Pro' },
-                            { name: '📞 /deafen @user', value: 'Randomly deafen user - 1m Free, 5m Premium, 10m Pro' },
-                            { name: '💥 /preset full @user', value: 'Activate ALL trolls at once!' },
-                            { name: '🎲 /preset random @user', value: 'Activate 2-3 random trolls' },
-                            { name: '🛑 /presetstop @user', value: 'Stop ALL trolls immediately' }
-                        ),
-                    shields: new EmbedBuilder()
-                        .setColor(0x00FFFF)
-                        .setTitle('🛡️ SHIELD SYSTEM (Free Protection!)')
-                        .setDescription('Protect yourself from trolling!')
-                        .addFields(
-                            {
-                                name: '📎 /claim',
-                                value: `🎁 Ein kostenloses Shield alle ${PRICING.formatDuration(PRICING.TIERS.free.shieldClaimCooldownMs)}`
-                                     + `\n💎 Booster: +10 Bonus-Shields/Monat`
-                                     + `\n${PRICING.TIERS.basic.emoji} ${PRICING.TIERS.basic.label} alle ${PRICING.formatDuration(PRICING.TIERS.basic.shieldClaimCooldownMs)} · `
-                                     + `${PRICING.TIERS.pro.emoji} ${PRICING.TIERS.pro.label} alle ${PRICING.formatDuration(PRICING.TIERS.pro.shieldClaimCooldownMs)}`,
-                            },
-                            {
-                                name: '🛡️ /shield',
-                                value: `⏱️ Schützt ${PRICING.formatDuration(PRICING.TIERS.free.shieldDurationMs)} `
-                                     + `(${PRICING.TIERS.basic.emoji} ${PRICING.formatDuration(PRICING.TIERS.basic.shieldDurationMs)} · `
-                                     + `${PRICING.TIERS.pro.emoji} ${PRICING.formatDuration(PRICING.TIERS.pro.shieldDurationMs)})`,
-                            },
-                            { name: '📊 /checkshield', value: '📈 Check your shield status & inventory' },
-                            { name: '💡 How Shields Work', value: '✅ Aktives Shield = du kannst nicht getrollt werden\n✅ Mit Freunden teilbar\n✅ Lädt sich kostenlos wieder auf' }
-                        ),
-                    other: new EmbedBuilder()
-                        .setColor(0x57F287)
-                        .setTitle('📊 OTHER COMMANDS')
-                        .addFields(
-                            { name: '📊 /status [user]', value: 'Bot/server health and active trolls, optional user details' },
-                            { name: '🌐 /dashboard', value: 'Get dashboard and setup links' },
-                            { name: '🔄 /help', value: 'You\'re reading it right now! 😄' },
-                            { name: '📎 Support Server', value: 'discord.gg/zfzDHKcWDx' }
-                        )
-                };
-
-                const buttons = new ActionRowBuilder()
-                    .addComponents(
-                        new ButtonBuilder()
-                            .setCustomId('help_setup')
-                            .setLabel('⚙️ Setup')
-                            .setStyle(ButtonStyle.Primary),
-                        new ButtonBuilder()
-                            .setCustomId('help_trolls')
-                            .setLabel('😈 Trolls')
-                            .setStyle(ButtonStyle.Danger),
-                        new ButtonBuilder()
-                            .setCustomId('help_shields')
-                            .setLabel('🛡️ Shields')
-                            .setStyle(ButtonStyle.Success),
-                        new ButtonBuilder()
-                            .setCustomId('help_other')
-                            .setLabel('📊 Other')
-                            .setStyle(ButtonStyle.Secondary)
-                    );
-
+                const { buildHelpEmbeds, buildHelpButtons, PAGES } = require("./utils/helpPages");
+                const lang = langOf(interaction);
                 const page = interaction.customId.replace('help_', '');
+                if (!PAGES.includes(page)) return;
+                const dashboardUrl = String(process.env.DASHBOARD_PUBLIC_URL || "https://txxle.de/bonk").replace(/\/+$/, "");
+                const embeds = buildHelpEmbeds(lang, {
+                    config: getGuildConfig(interaction.guild.id),
+                    dashboardUrl,
+                    supportUrl: PRICING.SUPPORT_INVITE,
+                });
                 await interaction.update({
                     embeds: [embeds[page]],
-                    components: [buttons]
+                    components: [buildHelpButtons(lang, dashboardUrl)]
                 }).catch(() => {});
                 return;
             }

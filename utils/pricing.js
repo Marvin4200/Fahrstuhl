@@ -161,23 +161,26 @@ function formatPrice(amount) {
 }
 
 /** Human-readable duration, e.g. "90 Sekunden" / "5 Minuten". */
-function formatDuration(ms) {
+function formatDuration(ms, lang = 'de') {
+    const en = lang === 'en';
+    const num = (n) => (en ? n.toFixed(1) : n.toFixed(1).replace('.', ','));
     const seconds = Math.round(ms / 1000);
     // Stay in seconds below two minutes — "90 Sekunden" reads better than
     // "1,5 Minuten" and matches how the cooldown actually feels.
-    if (seconds < 120) return `${seconds} Sekunden`;
+    if (seconds < 120) return en ? `${seconds} seconds` : `${seconds} Sekunden`;
 
     const minutes = seconds / 60;
     if (minutes < 60) {
-        return Number.isInteger(minutes)
-            ? `${minutes} Minuten`
-            : `${minutes.toFixed(1).replace('.', ',')} Minuten`;
+        const value = Number.isInteger(minutes) ? String(minutes) : num(minutes);
+        return en ? `${value} minutes` : `${value} Minuten`;
     }
 
     const hours = minutes / 60;
-    if (Number.isInteger(hours)) return `${hours} ${hours === 1 ? 'Stunde' : 'Stunden'}`;
+    if (Number.isInteger(hours)) {
+        return en ? `${hours} ${hours === 1 ? 'hour' : 'hours'}` : `${hours} ${hours === 1 ? 'Stunde' : 'Stunden'}`;
+    }
     // 150 min reads as "2,5 Stunden", not "150 Minuten".
-    return `${hours.toFixed(1).replace('.', ',')} Stunden`;
+    return en ? `${num(hours)} hours` : `${num(hours)} Stunden`;
 }
 
 /**

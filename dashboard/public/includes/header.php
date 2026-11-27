@@ -7,7 +7,7 @@ $styleVersion = file_exists($stylePath) ? filemtime($stylePath) : time();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo isset($page_title) ? esc($page_title) : 'Dashboard'; ?> - Fahrstuhl</title>
+    <title><?php echo isset($page_title) ? esc($page_title) : 'Dashboard'; ?> - Bonk</title>
     <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/img/favicon.svg">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= $styleVersion ?>">
 </head>
@@ -50,7 +50,7 @@ $styleVersion = file_exists($stylePath) ? filemtime($stylePath) : time();
             <a href="<?= BASE_URL ?>/index.php" class="brand-link">
                     <span class="brand-mark">F</span>
                     <span class="brand-copy">
-                        <strong>Fahrstuhl</strong>
+                        <strong>Bonk</strong>
                         <small>Server Dashboard</small>
                     </span>
             </a>

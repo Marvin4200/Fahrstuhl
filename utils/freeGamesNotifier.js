@@ -86,7 +86,7 @@ function buildGameEmbed(game) {
                 inline: true,
             }
         )
-        .setFooter({ text: "Fahrstuhl Bot • Free Games" })
+        .setFooter({ text: "Bonk • Free Games" })
         .setTimestamp();
 
     if (game.banner) embed.setImage(game.banner);
@@ -115,7 +115,7 @@ function buildStatusEmbed(gamesCount = 0, nextPollAt = null) {
             { name: "🎮 Aktuell im Cache", value: `**${gamesCount}** kostenlose Spiele`, inline: true },
             { name: "🕐 Nächste Prüfung", value: `<t:${Math.floor(nextCheck.getTime() / 1000)}:R>`, inline: true },
         )
-        .setFooter({ text: "Fahrstuhl Bot • Suche läuft automatisch" })
+        .setFooter({ text: "Bonk • Suche läuft automatisch" })
         .setTimestamp();
 }
 

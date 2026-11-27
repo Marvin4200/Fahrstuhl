@@ -62,7 +62,7 @@ $inviteUrl = 'https://discord.com/oauth2/authorize?' . http_build_query(array_fi
 <div class="module-page">
     <div class="inv-wrap">
         <div class="inv-icon">🫏</div>
-        <h1>Fahrstuhl ist hier noch nicht dabei</h1>
+        <h1>Bonk ist hier noch nicht dabei</h1>
 
         <?php if ($guildName !== ''): ?>
             <div class="inv-server">🏰 <?php echo esc($guildName); ?></div>

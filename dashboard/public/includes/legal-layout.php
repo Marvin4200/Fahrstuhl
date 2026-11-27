@@ -8,7 +8,7 @@ require_once __DIR__ . '/config.php';
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= esc($legalTitle) ?> – Fahrstuhl · txxle.de</title>
+<title><?= esc($legalTitle) ?> – Bonk · txxle.de</title>
 <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/img/favicon.svg">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('txxle-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <style>
@@ -36,6 +36,6 @@ code{background:var(--card);border:1px solid var(--line);border-radius:6px;paddi
 </head>
 <body>
 <div class="wrap">
-<div class="crumb"><a href="/">txxle.de</a><span>/</span><a href="<?= BASE_URL ?>/">Fahrstuhl</a><span>/</span><span><?= esc($legalTitle) ?></span></div>
+<div class="crumb"><a href="/">txxle.de</a><span>/</span><a href="<?= BASE_URL ?>/">Bonk</a><span>/</span><span><?= esc($legalTitle) ?></span></div>
 <h1><?= esc($legalTitle) ?></h1>
 <p class="meta">Stand: <?= esc($legalUpdated) ?></p>

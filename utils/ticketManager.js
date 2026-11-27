@@ -264,7 +264,7 @@ async function openTicket(interaction, config, options = {}) {
         parent: parentId || undefined,
         topic: buildTicketTopic({ user: interaction.user, reason, priority, type: typeLabel }),
         permissionOverwrites: overwrites,
-        reason: `Fahrstuhl ticket opened by ${interaction.user.tag}`,
+        reason: `Bonk ticket opened by ${interaction.user.tag}`,
     });
 
     const staffMention = uniqueStaffRoleIds.map(roleId => `<@&${roleId}>`).join(" ");
@@ -359,7 +359,7 @@ async function refreshTicketPanel(guild, config) {
 async function claimTicket(interaction, config) {
     const settings = config.tickets || {};
     if (!isTicketChannel(interaction.channel)) {
-        return interaction.reply({ content: "This is not a Fahrstuhl ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
+        return interaction.reply({ content: "This is not a Bonk ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
     }
     if (!isTicketStaff(interaction, settings)) {
         return interaction.reply({ content: "Only staff can claim tickets.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
@@ -392,7 +392,7 @@ async function claimTicket(interaction, config) {
 async function unclaimTicket(interaction, config) {
     const settings = config.tickets || {};
     if (!isTicketChannel(interaction.channel)) {
-        return interaction.reply({ content: "This is not a Fahrstuhl ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
+        return interaction.reply({ content: "This is not a Bonk ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
     }
     if (!isTicketStaff(interaction, settings)) {
         return interaction.reply({ content: "Only staff can unclaim tickets.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
@@ -421,7 +421,7 @@ async function setTicketPriority(interaction, config, priority) {
     await prepareTicketControlReply(interaction);
     const settings = config.tickets || {};
     if (!isTicketChannel(interaction.channel)) {
-        return sendTicketControlReply(interaction, { content: "This is not a Fahrstuhl ticket channel.", flags: [MessageFlags.Ephemeral] });
+        return sendTicketControlReply(interaction, { content: "This is not a Bonk ticket channel.", flags: [MessageFlags.Ephemeral] });
     }
     if (!isTicketStaff(interaction, settings)) {
         return sendTicketControlReply(interaction, { content: "Only staff can change ticket priority.", flags: [MessageFlags.Ephemeral] });
@@ -454,7 +454,7 @@ async function setTicketStatus(interaction, config, status) {
     await prepareTicketControlReply(interaction);
     const settings = config.tickets || {};
     if (!isTicketChannel(interaction.channel)) {
-        return sendTicketControlReply(interaction, { content: "This is not a Fahrstuhl ticket channel.", flags: [MessageFlags.Ephemeral] });
+        return sendTicketControlReply(interaction, { content: "This is not a Bonk ticket channel.", flags: [MessageFlags.Ephemeral] });
     }
     if (!isTicketStaff(interaction, settings)) {
         return sendTicketControlReply(interaction, { content: "Only staff can change ticket status.", flags: [MessageFlags.Ephemeral] });
@@ -483,7 +483,7 @@ async function setTicketStatus(interaction, config, status) {
 async function addTicketNote(interaction, config, note) {
     const settings = config.tickets || {};
     if (!isTicketChannel(interaction.channel)) {
-        return interaction.reply({ content: "This is not a Fahrstuhl ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
+        return interaction.reply({ content: "This is not a Bonk ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
     }
     if (!isTicketStaff(interaction, settings)) {
         return interaction.reply({ content: "Only staff can add internal ticket notes.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
@@ -511,7 +511,7 @@ async function addTicketNote(interaction, config, note) {
 async function addTicketUser(interaction, config, user) {
     const settings = config.tickets || {};
     if (!isTicketChannel(interaction.channel)) {
-        return interaction.reply({ content: "This is not a Fahrstuhl ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
+        return interaction.reply({ content: "This is not a Bonk ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
     }
     if (!isTicketStaff(interaction, settings)) {
         return interaction.reply({ content: "Only staff can add users to tickets.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
@@ -543,7 +543,7 @@ async function addTicketUser(interaction, config, user) {
 async function removeTicketUser(interaction, config, user) {
     const settings = config.tickets || {};
     if (!isTicketChannel(interaction.channel)) {
-        return interaction.reply({ content: "This is not a Fahrstuhl ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
+        return interaction.reply({ content: "This is not a Bonk ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
     }
     if (!isTicketStaff(interaction, settings)) {
         return interaction.reply({ content: "Only staff can remove users from tickets.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
@@ -619,7 +619,7 @@ async function buildTranscript(channel, closedBy) {
 async function closeTicket(interaction, config, options = {}) {
     const settings = config.tickets || {};
     if (!isTicketChannel(interaction.channel)) {
-        return interaction.reply({ content: "This only works inside a Fahrstuhl ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
+        return interaction.reply({ content: "This only works inside a Bonk ticket channel.", flags: [MessageFlags.Ephemeral] }).catch(() => {});
     }
 
     const info = parseTicketTopic(interaction.channel.topic);
@@ -700,7 +700,7 @@ async function closeTicket(interaction, config, options = {}) {
         await interaction.reply(closeMessage).catch(() => {});
     }
     setTimeout(() => {
-        interaction.channel?.delete(`Fahrstuhl ticket closed by ${interaction.user.tag}`).catch(error => {
+        interaction.channel?.delete(`Bonk ticket closed by ${interaction.user.tag}`).catch(error => {
             console.warn(`Ticket delete failed in ${interaction.guild.name}: ${error.message}`);
         });
     }, Math.max(1, Math.min(30, Number(settings.closeDelaySeconds) || 5)) * 1000);

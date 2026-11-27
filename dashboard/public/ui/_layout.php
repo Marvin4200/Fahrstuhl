@@ -43,7 +43,7 @@ function ui_head($current, $title, $meta = '') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title><?= esc($title) ?> · Fahrstuhl</title>
+<title><?= esc($title) ?> · Bonk</title>
 <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +58,7 @@ function ui_head($current, $title, $meta = '') {
     <div class="rail-brand">
         <div class="rail-mark">F</div>
         <div>
-            <div class="rail-name">Fahrstuhl</div>
+            <div class="rail-name">Bonk</div>
             <div class="rail-sub"><?= esc($user['username'] ?? 'Dashboard') ?></div>
         </div>
     </div>

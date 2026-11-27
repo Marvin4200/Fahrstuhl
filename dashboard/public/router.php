@@ -12,7 +12,7 @@
  */
 
 $docRoot = __DIR__;
-$prefix = getenv('DASHBOARD_BASE_URL') ?: '/fahrstuhl';
+$prefix = getenv('DASHBOARD_BASE_URL') ?: '/bonk';
 $prefix = '/' . trim($prefix, '/');
 if ($prefix === '//') $prefix = '/';
 $legacyPrefix = '/eselcore';
@@ -20,7 +20,7 @@ $legacyPrefix = '/eselcore';
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
 // Lightweight health endpoint for dashboard-php process monitoring.
-if ($uri === '/health' || $uri === '/fahrstuhl/health' || $uri === '/eselcore/health') {
+if ($uri === '/health' || $uri === '/bonk/health' || $uri === '/fahrstuhl/health' || $uri === '/eselcore/health') {
     header('Content-Type: application/json');
     echo json_encode([
         'status' => 'ok',
@@ -31,7 +31,7 @@ if ($uri === '/health' || $uri === '/fahrstuhl/health' || $uri === '/eselcore/he
     return true;
 }
 
-// Legacy rebranding redirect: /eselcore -> configured BASE_URL (default /fahrstuhl)
+// Legacy rebranding redirect: /eselcore -> configured BASE_URL (default /bonk)
 if ($legacyPrefix !== $prefix && (strpos($uri, $legacyPrefix . '/') === 0 || $uri === $legacyPrefix)) {
     $suffix = substr($uri, strlen($legacyPrefix));
     if ($suffix === false || $suffix === '') $suffix = '/';

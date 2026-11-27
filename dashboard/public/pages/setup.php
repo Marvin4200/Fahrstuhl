@@ -517,7 +517,7 @@ include '../includes/sidebar.php';
             <li><?= esc($pi['label']) ?> — <?= esc($pi['hint'] ?? '') ?></li>
         <?php endforeach; ?>
         </ul>
-        <p style="margin:.6rem 0 0;color:var(--text-secondary);">Öffne die <strong>Server-Einstellungen → Integrationen → Fahrstuhl</strong> und erteile die fehlenden Rechte.</p>
+        <p style="margin:.6rem 0 0;color:var(--text-secondary);">Öffne die <strong>Server-Einstellungen → Integrationen → Bonk</strong> und erteile die fehlenden Rechte.</p>
     </div>
     <?php endif; ?>
 
@@ -533,7 +533,7 @@ include '../includes/sidebar.php';
                 <div class="setup-step-number"><?= $s1Done ? '✓' : '1' ?></div>
                 <div class="setup-step-meta">
                     <div class="setup-step-title">Bot einladen & Server wählen</div>
-                    <div class="setup-step-subtitle">Fahrstuhl ist auf deinem Server aktiv</div>
+                    <div class="setup-step-subtitle">Bonk ist auf deinem Server aktiv</div>
                 </div>
                 <span class="setup-step-badge <?= $s1Done ? 'badge-done' : 'badge-warn' ?>">
                     <?= $s1Done ? 'Erledigt' : 'Prüfen' ?>

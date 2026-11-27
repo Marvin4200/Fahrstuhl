@@ -3,10 +3,10 @@ $legalTitle = 'Nutzungsbedingungen';
 $legalUpdated = '27. November 2026';
 require __DIR__ . '/../includes/legal-layout.php';
 ?>
-<p>Wer den Fahrstuhl-Bot oder sein Dashboard nutzt, stimmt diesen Bedingungen zu.</p>
+<p>Wer Bonk oder sein Dashboard nutzt, stimmt diesen Bedingungen zu.</p>
 
 <h2>1. Wofür der Bot gedacht ist</h2>
-<p>Fahrstuhl ist ein Fun-Bot für Discord-Sprachkanäle: Elevator, Ghost, Mirror, Mute, Deafen, Presets
+<p>Bonk ist ein Fun-Bot für Discord-Sprachkanäle: Elevator, Ghost, Mirror, Mute, Deafen, Presets
 und ein Shield-System zum Schutz davor. Die Spaß-Funktionen sind für Runden gedacht, in denen alle
 Beteiligten damit einverstanden sind.</p>
 <div class="note">⚠️ Der Bot darf <strong>nicht</strong> zum Belästigen, Bloßstellen oder Schikanieren eingesetzt

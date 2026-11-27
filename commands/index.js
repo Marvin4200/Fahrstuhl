@@ -8,11 +8,11 @@ const { version: BOT_VERSION } = require("../package.json");
 const PRICING = require("../utils/pricing");
 
 function dashboardBaseUrl() {
-    const raw = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || "https://txxle.de/fahrstuhl").trim();
-    const rawBasePath = String(process.env.DASHBOARD_BASE_URL || "/fahrstuhl").trim();
+    const raw = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || "https://txxle.de/bonk").trim();
+    const rawBasePath = String(process.env.DASHBOARD_BASE_URL || "/bonk").trim();
     const normalizedBasePath = (() => {
         const trimmed = rawBasePath.replace(/^\/+|\/+$/g, "");
-        return trimmed ? `/${trimmed}` : "/fahrstuhl";
+        return trimmed ? `/${trimmed}` : "/bonk";
     })();
 
     try {
@@ -217,10 +217,10 @@ const commands = [
         ),
     new SlashCommandBuilder()
         .setName("invite")
-        .setDescription("📨 Get the invite link to add Fahrstuhl Bot to your server"),
+        .setDescription("📨 Get the invite link to add Bonk to your server"),
     new SlashCommandBuilder()
         .setName("dashboard")
-        .setDescription("🌐 Get the Fahrstuhl dashboard link and server setup shortcuts"),
+        .setDescription("🌐 Get the Bonk dashboard link and server setup shortcuts"),
     new SlashCommandBuilder()
         .setName("setup")
         .setDescription("✅ Check server setup, modules and missing permissions"),
@@ -1008,7 +1008,7 @@ async function handleInteraction(interaction, dependencies) {
                         { name: '🌐 /dashboard', value: 'Get dashboard and setup links' },
                         { name: '🔁 /synccommands', value: 'Owner-only slash command refresh' },
                         { name: '🔄 /help', value: 'You\'re reading it right now! 😄' },
-                        { name: '🌐 Dashboard', value: `[Fahrstuhl Dashboard öffnen](${dashboardBaseUrl()}/) — Stats & Settings` },
+                        { name: '🌐 Dashboard', value: `[Bonk Dashboard öffnen](${dashboardBaseUrl()}/) — Stats & Settings` },
                         { name: '📎 Support Server', value: 'discord.gg/zfzDHKcWDx' }
                     )
             };
@@ -1939,7 +1939,7 @@ async function handleInteraction(interaction, dependencies) {
 
             const embed = new EmbedBuilder()
                 .setColor(0x667eea)
-                .setTitle("🌐 Fahrstuhl Dashboard")
+                .setTitle("🌐 Bonk Dashboard")
                 .setDescription("Dashboard öffnen, Server konfigurieren und Stats prüfen.")
                 .addFields(
                     { name: "Dashboard", value: `[Öffnen](${dashboardUrl})`, inline: true },
@@ -2004,7 +2004,7 @@ async function handleInteraction(interaction, dependencies) {
 
             const embed = new EmbedBuilder()
                 .setColor(missingPerms.length ? 0xFF6B6B : overallOk ? 0x51cf66 : 0xFEE75C)
-                .setTitle(`${overallOk ? "✅" : "🧙"} Fahrstuhl Setup: ${interaction.guild.name}`)
+                .setTitle(`${overallOk ? "✅" : "🧙"} Bonk Setup: ${interaction.guild.name}`)
                 .setDescription(overallOk
                     ? "Dein Server ist vollständig eingerichtet! 🎉"
                     : "Hier sind die noch offenen Punkte für deinen Server.")
@@ -2115,7 +2115,7 @@ async function handleInteraction(interaction, dependencies) {
             const enabled = parseBoolean(config.modules?.leveling, false);
             if (!enabled) {
                 return safeReply(interaction, {
-                    content: "📈 Leveling is disabled on this server. Enable it in the Fahrstuhl Dashboard under Modules.",
+                    content: "📈 Leveling is disabled on this server. Enable it in the Bonk Dashboard under Modules.",
                     flags: [MessageFlags.Ephemeral]
                 });
             }
@@ -2147,7 +2147,7 @@ async function handleInteraction(interaction, dependencies) {
             const enabled = parseBoolean(config.modules?.leveling, false);
             if (!enabled) {
                 return safeReply(interaction, {
-                    content: "📈 Leveling is disabled on this server. Enable it in the Fahrstuhl Dashboard under Modules.",
+                    content: "📈 Leveling is disabled on this server. Enable it in the Bonk Dashboard under Modules.",
                     flags: [MessageFlags.Ephemeral]
                 });
             }
@@ -2179,7 +2179,7 @@ async function handleInteraction(interaction, dependencies) {
             const enabled = parseBoolean(config.modules?.leveling, false);
             if (!enabled) {
                 return safeReply(interaction, {
-                    content: "📈 Leveling is disabled on this server. Enable it in the Fahrstuhl Dashboard under Modules.",
+                    content: "📈 Leveling is disabled on this server. Enable it in the Bonk Dashboard under Modules.",
                     flags: [MessageFlags.Ephemeral]
                 });
             }
@@ -2226,7 +2226,7 @@ async function handleInteraction(interaction, dependencies) {
             const enabled = parseBoolean(config.modules?.tickets, false);
             if (!enabled) {
                 return safeReply(interaction, {
-                    content: "🎫 Tickets are disabled on this server. Enable them in the Fahrstuhl Dashboard under Modules.",
+                    content: "🎫 Tickets are disabled on this server. Enable them in the Bonk Dashboard under Modules.",
                     flags: [MessageFlags.Ephemeral]
                 });
             }
@@ -2278,7 +2278,7 @@ async function handleInteraction(interaction, dependencies) {
             const enabled = parseBoolean(config.modules?.moderation, true);
             if (!enabled) {
                 return safeReply(interaction, {
-                    content: "🛡️ Moderation is disabled on this server. Enable it in the Fahrstuhl Dashboard under Modules.",
+                    content: "🛡️ Moderation is disabled on this server. Enable it in the Bonk Dashboard under Modules.",
                     flags: [MessageFlags.Ephemeral]
                 });
             }
@@ -2896,7 +2896,7 @@ async function handleInteraction(interaction, dependencies) {
                     { name: "Server", value: `${interaction.guild.name}\n\`${interaction.guild.id}\``, inline: true },
                     { name: "Status", value: "Setup not detected", inline: true }
                 )
-                .setFooter({ text: "Fahrstuhl Setup Reminder" })
+                .setFooter({ text: "Bonk Setup Reminder" })
                 .setTimestamp();
 
             const row = new ActionRowBuilder().addComponents(
@@ -3055,7 +3055,7 @@ async function handleInteraction(interaction, dependencies) {
                 }
                 const newName = interaction.options.getString("name").replace(/[\\/#]/g, " ").trim().slice(0, 90);
                 if (!newName) return safeReply(interaction, { content: "❌ Ungültiger Name.", flags: [MessageFlags.Ephemeral] });
-                await voiceChannel.setName(newName, "Fahrstuhl temp voice rename").catch(() => null);
+                await voiceChannel.setName(newName, "Bonk temp voice rename").catch(() => null);
                 return safeReply(interaction, { content: `✅ Channel umbenannt zu **${newName}**.`, flags: [MessageFlags.Ephemeral] });
             }
 
@@ -3063,7 +3063,7 @@ async function handleInteraction(interaction, dependencies) {
                 if (!parseBoolean(tvSettings.allowLock, true)) {
                     return safeReply(interaction, { content: "❌ Lock ist auf diesem Server deaktiviert.", flags: [MessageFlags.Ephemeral] });
                 }
-                await voiceChannel.permissionOverwrites.edit(interaction.guild.roles.everyone, { Connect: false }, { reason: "Fahrstuhl temp voice lock" }).catch(() => null);
+                await voiceChannel.permissionOverwrites.edit(interaction.guild.roles.everyone, { Connect: false }, { reason: "Bonk temp voice lock" }).catch(() => null);
                 return safeReply(interaction, { content: `🔒 **${voiceChannel.name}** ist jetzt gesperrt.`, flags: [MessageFlags.Ephemeral] });
             }
 
@@ -3071,7 +3071,7 @@ async function handleInteraction(interaction, dependencies) {
                 if (!parseBoolean(tvSettings.allowLock, true)) {
                     return safeReply(interaction, { content: "❌ Lock ist auf diesem Server deaktiviert.", flags: [MessageFlags.Ephemeral] });
                 }
-                await voiceChannel.permissionOverwrites.edit(interaction.guild.roles.everyone, { Connect: null }, { reason: "Fahrstuhl temp voice unlock" }).catch(() => null);
+                await voiceChannel.permissionOverwrites.edit(interaction.guild.roles.everyone, { Connect: null }, { reason: "Bonk temp voice unlock" }).catch(() => null);
                 return safeReply(interaction, { content: `🔓 **${voiceChannel.name}** ist jetzt offen.`, flags: [MessageFlags.Ephemeral] });
             }
 
@@ -3080,7 +3080,7 @@ async function handleInteraction(interaction, dependencies) {
                     return safeReply(interaction, { content: "❌ Limit ist auf diesem Server deaktiviert.", flags: [MessageFlags.Ephemeral] });
                 }
                 const slots = interaction.options.getInteger("slots");
-                await voiceChannel.setUserLimit(slots, "Fahrstuhl temp voice limit").catch(() => null);
+                await voiceChannel.setUserLimit(slots, "Bonk temp voice limit").catch(() => null);
                 return safeReply(interaction, {
                     content: slots === 0 ? `✅ User-Limit für **${voiceChannel.name}** entfernt.` : `✅ User-Limit auf **${slots}** gesetzt.`,
                     flags: [MessageFlags.Ephemeral]
@@ -3092,7 +3092,7 @@ async function handleInteraction(interaction, dependencies) {
                 if (!target) return safeReply(interaction, { content: "❌ User nicht gefunden.", flags: [MessageFlags.Ephemeral] });
                 if (target.id === interaction.user.id) return safeReply(interaction, { content: "❌ Du kannst dich nicht selbst kicken.", flags: [MessageFlags.Ephemeral] });
                 if (!voiceChannel.members.has(target.id)) return safeReply(interaction, { content: "❌ Der User ist nicht in deinem Channel.", flags: [MessageFlags.Ephemeral] });
-                await target.voice.disconnect("Fahrstuhl temp voice kick").catch(() => null);
+                await target.voice.disconnect("Bonk temp voice kick").catch(() => null);
                 return safeReply(interaction, { content: `✅ **${target.user.username}** wurde aus dem Channel geworfen.`, flags: [MessageFlags.Ephemeral] });
             }
         }
@@ -3103,15 +3103,15 @@ async function handleInteraction(interaction, dependencies) {
             const topggUrl = "https://top.gg/bot/1487187616674611321";
             const inviteEmbed = new EmbedBuilder()
                 .setColor(0x667eea)
-                .setTitle("📨 Invite Fahrstuhl Bot")
-                .setDescription("Add Fahrstuhl to your server and start using all features! 😈")
+                .setTitle("📨 Invite Bonk")
+                .setDescription("Add Bonk to your server and start using all features! 😈")
                 .addFields(
                     { name: "🚀 Invite Link", value: `[Click here to invite the bot](${inviteUrl})`, inline: false },
                     { name: "⭐ Vote on top.gg", value: `[Vote & leave a review](${topggUrl})`, inline: false },
-                    { name: "🌐 Dashboard", value: `[Fahrstuhl Dashboard öffnen](${dashboardBaseUrl()}/) — Stats & Settings`, inline: false },
+                    { name: "🌐 Dashboard", value: `[Bonk Dashboard öffnen](${dashboardBaseUrl()}/) — Stats & Settings`, inline: false },
                     { name: "💬 Support Server", value: "[Join for help & updates](https://discord.gg/zfzDHKcWDx)", inline: false }
                 )
-                .setFooter({ text: "Thanks for supporting Fahrstuhl Bot! 🎉" });
+                .setFooter({ text: "Thanks for supporting Bonk! 🎉" });
             return safeReply(interaction, { embeds: [inviteEmbed], flags: [MessageFlags.Ephemeral] });
         }
 
@@ -3148,7 +3148,7 @@ async function handleInteraction(interaction, dependencies) {
                         { name: "Job ID", value: `\`#${jobId}\``, inline: false },
                         { name: "Status", value: "Im Dashboard unter Server Backup live verfolgen.", inline: false },
                     )
-                    .setFooter({ text: "Fahrstuhl Server Backup • Async Queue" })
+                    .setFooter({ text: "Bonk Server Backup • Async Queue" })
                     .setTimestamp();
 
                 return interaction.editReply({ embeds: [embed] });
@@ -3243,7 +3243,7 @@ async function handleInteraction(interaction, dependencies) {
                         { name: "Mention", value: mentionRole ? `${mentionRole}` : "Keine", inline: true },
                         { name: "Filter", value: filterLabel, inline: true },
                     )
-                    .setFooter({ text: "Fahrstuhl Bot • Free Games" });
+                    .setFooter({ text: "Bonk • Free Games" });
                 await safeReply(interaction, { embeds: [embed], flags: [MessageFlags.Ephemeral] });
                 // Resolve full channel object (options may return partial API channel without send())
                 const resolvedChannel =
@@ -3298,7 +3298,7 @@ async function handleInteraction(interaction, dependencies) {
                         { name: "Filter", value: settings.filter === "serious" ? "🏪 Nur seriöse Stores" : "🌐 Alle Spiele", inline: true },
                         { name: "Bekannte Spiele", value: String(settings.postedIds.length), inline: true },
                     )
-                    .setFooter({ text: "Fahrstuhl Bot • Free Games" });
+                    .setFooter({ text: "Bonk • Free Games" });
                 return safeReply(interaction, { embeds: [embed], flags: [MessageFlags.Ephemeral] });
             }
 

@@ -57,7 +57,7 @@ foreach ([__DIR__ . '/../../.env', __DIR__ . '/../../../.env'] as $env_file) {
 }
 
 define('API_BASE', getenv('FAHRSTUHL_API_BASE') ?: 'http://localhost:3002');
-$baseUrl = getenv('DASHBOARD_BASE_URL') ?: '/fahrstuhl';
+$baseUrl = getenv('DASHBOARD_BASE_URL') ?: '/bonk';
 $baseUrl = '/' . trim($baseUrl, '/');
 if ($baseUrl === '//') $baseUrl = '/';
 define('BASE_URL', $baseUrl);

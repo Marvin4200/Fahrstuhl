@@ -121,7 +121,7 @@ function parseEnvBool(value, defaultValue = false) {
 }
 
 function buildDashboardSetupUrl(guildId) {
-    const baseUrl = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || "https://txxle.de/fahrstuhl")
+    const baseUrl = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || "https://txxle.de/bonk")
         .trim()
         .replace(/\/+$/, "");
     return `${baseUrl}/pages/serverconfig.php?guildId=${encodeURIComponent(String(guildId || ""))}`;
@@ -377,7 +377,7 @@ async function cleanupTempVoiceChannel(channel) {
         const { getPool } = require("./utils/db");
         await getPool().query("DELETE FROM temp_voice_channels WHERE channel_id = ?", [channel.id]);
     } catch {}
-    await channel.delete("Fahrstuhl temp voice cleanup").catch(error => {
+    await channel.delete("Bonk temp voice cleanup").catch(error => {
         console.warn(`⚠️ Temp voice cleanup failed in ${channel.guild?.name || "unknown guild"}: ${error.message}`);
     });
 }
@@ -415,7 +415,7 @@ async function handleTempVoiceUpdate(oldState, newState) {
     const channelOptions = {
         name: renderTempVoiceName(tempVoice.channelNameTemplate, member),
         type: 2,
-        reason: "Fahrstuhl temp voice channel",
+        reason: "Bonk temp voice channel",
     };
     if (parent) channelOptions.parent = parent;
     if (parseBoolean(tempVoice.allowRename, true) || parseBoolean(tempVoice.allowLock, true) || parseBoolean(tempVoice.allowLimit, true)) {
@@ -451,7 +451,7 @@ async function handleTempVoiceUpdate(oldState, newState) {
         );
     } catch {}
 
-    await member.voice.setChannel(created, "Fahrstuhl temp voice join").catch(error => {
+    await member.voice.setChannel(created, "Bonk temp voice join").catch(error => {
         console.warn(`⚠️ Temp voice move failed in ${guild.name}: ${error.message}`);
     });
 }
@@ -560,7 +560,7 @@ async function sendConfiguredWelcome(member, type) {
             me.permissions.has(PermissionsBitField.Flags.ManageRoles);
 
         if (canAssignRole) {
-            await member.roles.add(role, "Fahrstuhl welcome autorole").catch(error => {
+            await member.roles.add(role, "Bonk welcome autorole").catch(error => {
                 console.warn(`⚠️ Autorole assign failed in ${member.guild.name}: ${error.message}`);
             });
         } else {
@@ -1660,7 +1660,7 @@ client.on("guildCreate", async (guild) => {
                         { name: "Server", value: `${guild.name}\n\`${guild.id}\``, inline: true },
                         { name: "Status", value: "Setup not detected", inline: true }
                     )
-                    .setFooter({ text: "Fahrstuhl Setup Reminder" })
+                    .setFooter({ text: "Bonk Setup Reminder" })
                     .setTimestamp();
 
                 const row = new ActionRowBuilder().addComponents(
@@ -1694,7 +1694,7 @@ client.on("guildCreate", async (guild) => {
 
         const welcomeEmbed = new EmbedBuilder()
             .setColor(0x667eea)
-            .setTitle("🚀 Fahrstuhl Bot - Welcome!")
+            .setTitle("🚀 Bonk - Welcome!")
             .setDescription("Thanks for adding me to your server! 🎉 I'm here to make your Discord voice channels more fun and chaotic!")
             .addFields(
                 {
@@ -2012,7 +2012,7 @@ client.on("voiceStateUpdate", async (oldState, newState) => {
     if (!guild || !member || oldState.channelId === newState.channelId) return;
 
     // Voice-Logging ist zu EselModerator umgezogen -- ohne diese Sperre haette jeder Server mit
-    // noch konfiguriertem Fahrstuhl-Log-Kanal die Meldung doppelt bekommen (einmal hier, einmal
+    // noch konfiguriertem Bonk-Log-Kanal die Meldung doppelt bekommen (einmal hier, einmal
     // von EselModerator selbst).
     if (MIGRATED_TO_ESELMODERATOR) return;
     const config = logConfig(guild);
@@ -2689,7 +2689,7 @@ client.on("interactionCreate", async (interaction) => {
                     const role = interaction.guild.roles.cache.get(String(roleId));
                     const canAssign = role && me && !role.managed && role.position < me.roles.highest.position && me.permissions.has(PermissionsBitField.Flags.ManageRoles);
                     if (canAssign) {
-                        await interaction.member.roles.add(role, "Fahrstuhl welcome verification").catch(error => {
+                        await interaction.member.roles.add(role, "Bonk welcome verification").catch(error => {
                             console.warn(`⚠️ Verification role assign failed in ${interaction.guild.name}: ${error.message}`);
                         });
                         added.push(role.name);
@@ -2976,7 +2976,7 @@ client.on("interactionCreate", async (interaction) => {
                 const canManage = botMember?.permissions?.has(PermissionsBitField.Flags.ManageRoles) ?? false;
                 if (!role || !canManage || role.managed || role.position >= (botMember?.roles?.highest?.position ?? 0)) {
                     await safeReply(interaction, {
-                        content: 'Fahrstuhl cannot assign this role. Check Manage Roles and role order.',
+                        content: 'Bonk cannot assign this role. Check Manage Roles and role order.',
                         flags: [MessageFlags.Ephemeral]
                     });
                     return;
@@ -3049,7 +3049,7 @@ client.on("interactionCreate", async (interaction) => {
                 const canManage = botMember?.permissions?.has(PermissionsBitField.Flags.ManageRoles) ?? false;
                 if (!canManage) {
                     await safeReply(interaction, {
-                        content: 'Fahrstuhl cannot assign roles. Check Manage Roles permission.',
+                        content: 'Bonk cannot assign roles. Check Manage Roles permission.',
                         flags: [MessageFlags.Ephemeral]
                     });
                     return;

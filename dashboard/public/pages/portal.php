@@ -142,7 +142,7 @@ $setupSteps = [
     [
         'done' => !empty($manageableGuilds),
         'icon' => '➕',
-        'title' => 'Invite Fahrstuhl',
+        'title' => 'Invite Bonk',
         'text' => 'Bring the bot onto your server with the right permissions.',
         'href' => 'https://discord.com/oauth2/authorize?client_id=1487187616674611321&permissions=1654096264208&scope=bot+applications.commands',
         'external' => true,

@@ -57,7 +57,7 @@ function t(string $key): string {
                 'legal.privacy'      => 'Datenschutz',
                 'legal.terms'        => 'Nutzungsbedingungen',
                 // Footer
-                'footer.copyright'   => '© 2026 Fahrstuhl Bot',
+                'footer.copyright'   => '© 2026 Bonk',
                 'footer.help'        => 'Hilfe?',
                 'footer.help_title'  => 'Brauchst du Hilfe? Komm in den Support-Discord!',
 
@@ -257,7 +257,7 @@ function t(string $key): string {
                 'mh.mod_cmds'         => 'Mod-Befehle',
                 'mh.mod_cmds_sub'     => 'Slash-Befehle für Verwarnung/Notiz/Timeout direkt aus Discord.',
                 'mh.no_access_title'  => 'Noch kein Moderationszugriff',
-                'mh.no_access_text'   => 'Du musst Server-Inhaber sein, in Discord die Rechte „Administrator“ oder „Server verwalten“ haben, oder die eingestellte Fahrstuhl-Dashboard-Admin-Rolle besitzen.',
+                'mh.no_access_text'   => 'Du musst Server-Inhaber sein, in Discord die Rechte „Administrator“ oder „Server verwalten“ haben, oder die eingestellte Bonk-Dashboard-Admin-Rolle besitzen.',
 
                 // ── AutoMod ───────────────────────────────────────────────
                 'am.eyebrow'        => 'Moderations-Modul',
@@ -472,7 +472,7 @@ function t(string $key): string {
                 'legal.privacy'      => 'Privacy Policy',
                 'legal.terms'        => 'Terms of Service',
                 // Footer
-                'footer.copyright'   => '© 2026 Fahrstuhl Bot',
+                'footer.copyright'   => '© 2026 Bonk',
                 'footer.help'        => 'Help?',
                 'footer.help_title'  => 'Need help? Join our Support Discord!',
 
@@ -672,7 +672,7 @@ function t(string $key): string {
                 'mh.mod_cmds'         => 'Mod Commands',
                 'mh.mod_cmds_sub'     => 'Slash commands for warn/note/timeout directly from Discord.',
                 'mh.no_access_title'  => 'No moderation access yet',
-                'mh.no_access_text'   => 'You need to be the server owner, have Discord Administrator/Manage Server permission, or have the configured Fahrstuhl Dashboard Admin Role.',
+                'mh.no_access_text'   => 'You need to be the server owner, have Discord Administrator/Manage Server permission, or have the configured Bonk Dashboard Admin Role.',
 
                 // ── AutoMod ───────────────────────────────────────────────
                 'am.eyebrow'        => 'Moderation Module',

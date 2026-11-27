@@ -3,8 +3,8 @@ $legalTitle = 'Datenschutz';
 $legalUpdated = '27. November 2026';
 require __DIR__ . '/../includes/legal-layout.php';
 ?>
-<p>Diese Seite beschreibt, welche Daten der Fahrstuhl-Bot und das dazugehörige Dashboard unter
-<a href="<?= BASE_URL ?>/">txxle.de/fahrstuhl</a> verarbeiten.</p>
+<p>Diese Seite beschreibt, welche Daten der Bot Bonk und das dazugehörige Dashboard unter
+<a href="<?= BASE_URL ?>/">txxle.de/bonk</a> verarbeiten.</p>
 
 <h2>1. Welche Daten verarbeitet werden</h2>
 <h3>Kennungen</h3>
@@ -24,7 +24,7 @@ require __DIR__ . '/../includes/legal-layout.php';
   <li>Eigene Troll-Nachricht und Embed-Farbe</li>
   <li>Benachrichtigungs-Einstellungen – nur wenn per <code>/notifysettings</code> aktiviert</li>
 </ul>
-<p>Nachrichteninhalte werden vom Fahrstuhl-Bot nicht gespeichert.</p>
+<p>Nachrichteninhalte werden von Bonk nicht gespeichert.</p>
 
 <h3>Login im Dashboard</h3>
 <p>Beim Login über Discord erhält das Dashboard deine Nutzer-ID, deinen Namen, dein Profilbild und die

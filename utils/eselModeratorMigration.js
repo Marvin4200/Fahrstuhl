@@ -1,6 +1,6 @@
 // Ein einziger Schalter fuer die frueher ausgelagerten Funktionen (Moderation, AutoMod,
 // Welcome, Reaction Roles, Leveling, Tickets, Temp-Voice, Server-Logging, Social Alerts,
-// Freegames, Server-Backup). Fahrstuhl ist seitdem ein reiner Fun-Bot.
+// Freegames, Server-Backup). Bonk ist seitdem ein reiner Fun-Bot.
 //
 // Auf false stellen, um alle betroffenen Funktionen wieder freizuschalten -- nichts wurde
 // geloescht, die Stellen haben nur einen fruehen Ausstieg. Der Name ist historisch (die
@@ -10,7 +10,7 @@ const MIGRATED_TO_ESELMODERATOR = true;
 
 function migrationRedirectMessage(featureLabel) {
     return {
-        content: `ℹ️ **${featureLabel}** gibt es im Fahrstuhl-Bot nicht mehr. Fahrstuhl konzentriert sich auf die Fun- und Voice-Befehle.`,
+        content: `ℹ️ **${featureLabel}** gibt es bei Bonk nicht mehr. Bonk konzentriert sich auf die Fun- und Voice-Befehle.`,
     };
 }
 

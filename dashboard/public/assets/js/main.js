@@ -1,5 +1,5 @@
-// Fahrstuhl Dashboard - Main JavaScript
-console.log('✓ Fahrstuhl Dashboard loaded');
+// Bonk Dashboard - Main JavaScript
+console.log('✓ Bonk Dashboard loaded');
 
 // ── Toast notifications ──────────────────────────────────────────────────────
 (function () {

@@ -1,5 +1,5 @@
 /**
- * Fahrstuhl Bot - HTTP API Server
+ * Bonk - HTTP API Server
  * Erlaubt dem Dashboard, Bot-Commands auszuführen
  * 
  * Läuft auf Port 3002
@@ -245,19 +245,19 @@ function resolveDashboardModuleKeyFromRequest(req, explicitModuleKey = null) {
 }
 
 function normalizeDashboardBasePath() {
-    const raw = String(process.env.DASHBOARD_BASE_URL || '/fahrstuhl').trim();
+    const raw = String(process.env.DASHBOARD_BASE_URL || '/bonk').trim();
     const trimmed = raw.replace(/^\/+|\/+$/g, '');
     return trimmed ? `/${trimmed}` : '';
 }
 
 function buildDashboardPublicBaseUrl() {
-    const raw = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || 'https://txxle.de/fahrstuhl').trim();
+    const raw = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || 'https://txxle.de/bonk').trim();
     const basePath = normalizeDashboardBasePath();
     try {
         const parsed = new URL(raw);
         let pathname = parsed.pathname.replace(/\/+$/g, '');
         if (!pathname || pathname === '/') {
-            pathname = basePath || '/fahrstuhl';
+            pathname = basePath || '/bonk';
         }
         return `${parsed.origin}${pathname}`;
     } catch (_error) {
@@ -265,7 +265,7 @@ function buildDashboardPublicBaseUrl() {
         if (/^https?:\/\//i.test(sanitized)) return sanitized;
         const localPath = sanitized.startsWith('/') ? sanitized : `/${sanitized}`;
         if (localPath === '/' || localPath === '') {
-            return basePath || '/fahrstuhl';
+            return basePath || '/bonk';
         }
         return localPath;
     }
@@ -1475,7 +1475,7 @@ class BotAPIServer {
                         detail: dashboardHealth.error || `HTTP ${dashboardHealth.statusCode ?? 'timeout'}`,
                     },
                     {
-                        name: 'Fahrstuhl bot (this process)',
+                        name: 'Bonk bot (this process)',
                         ok: true,
                         severity: 'critical',
                         detail: 'running — processing this request',
@@ -3016,7 +3016,7 @@ class BotAPIServer {
                         return res.status(400).json(APIResponse.badRequest('Please choose a text channel'));
                     }
                     if (!(guild.members.me?.permissionsIn(channel)?.has(PermissionsBitField.Flags.SendMessages) ?? false)) {
-                        return res.status(400).json(APIResponse.badRequest('Fahrstuhl cannot send messages in this channel'));
+                        return res.status(400).json(APIResponse.badRequest('Bonk cannot send messages in this channel'));
                     }
                 }
 
@@ -3041,7 +3041,7 @@ class BotAPIServer {
                             return res.status(400).json(APIResponse.badRequest(`Invalid override channel for event: ${evKey}`));
                         }
                         if (!(guild.members.me?.permissionsIn(channel)?.has(PermissionsBitField.Flags.SendMessages) ?? false)) {
-                            return res.status(400).json(APIResponse.badRequest(`Fahrstuhl cannot send messages for event ${evKey} in selected channel`));
+                            return res.status(400).json(APIResponse.badRequest(`Bonk cannot send messages for event ${evKey} in selected channel`));
                         }
 
                         eventChannels[evKey] = trimmed;
@@ -3061,7 +3061,7 @@ class BotAPIServer {
                             return res.status(400).json(APIResponse.badRequest(`Invalid group channel for: ${normalizedGroupKey}`));
                         }
                         if (!(guild.members.me?.permissionsIn(channel)?.has(PermissionsBitField.Flags.SendMessages) ?? false)) {
-                            return res.status(400).json(APIResponse.badRequest(`Fahrstuhl cannot send messages in group channel: ${normalizedGroupKey}`));
+                            return res.status(400).json(APIResponse.badRequest(`Bonk cannot send messages in group channel: ${normalizedGroupKey}`));
                         }
 
                         eventChannels[loggingGroupKey(normalizedGroupKey)] = trimmed;
@@ -3145,9 +3145,9 @@ class BotAPIServer {
 
         const renderWelcomePreview = (template, member, guild) => String(template || '')
             .replaceAll('{user}', `<@${member?.id || this.client.user?.id || '0'}>`)
-            .replaceAll('{username}', member?.user?.username || member?.displayName || this.client.user?.username || 'Fahrstuhl')
-            .replaceAll('{tag}', member?.user?.tag || member?.user?.username || this.client.user?.tag || 'Fahrstuhl')
-            .replaceAll('{user.idname}', member?.user?.tag || member?.user?.username || this.client.user?.tag || 'Fahrstuhl')
+            .replaceAll('{username}', member?.user?.username || member?.displayName || this.client.user?.username || 'Bonk')
+            .replaceAll('{tag}', member?.user?.tag || member?.user?.username || this.client.user?.tag || 'Bonk')
+            .replaceAll('{user.idname}', member?.user?.tag || member?.user?.username || this.client.user?.tag || 'Bonk')
             .replaceAll('{server}', guild.name)
             .replaceAll('{server.name}', guild.name)
             .replaceAll('{memberCount}', String(guild.memberCount || 0))
@@ -3339,7 +3339,7 @@ class BotAPIServer {
                     const botRolePosition = guild.members.me?.roles?.highest?.position ?? 0;
                     const canManage = guild.members.me?.permissions?.has(PermissionsBitField.Flags.ManageRoles) ?? false;
                     if (!canManage || role.managed || role.position >= botRolePosition) {
-                        return res.status(400).json(APIResponse.badRequest('Fahrstuhl cannot assign this role. Move the bot role above it and allow Manage Roles.'));
+                        return res.status(400).json(APIResponse.badRequest('Bonk cannot assign this role. Move the bot role above it and allow Manage Roles.'));
                     }
                 }
                 if (verificationRoleId) {
@@ -3348,7 +3348,7 @@ class BotAPIServer {
                     const botRolePosition = guild.members.me?.roles?.highest?.position ?? 0;
                     const canManage = guild.members.me?.permissions?.has(PermissionsBitField.Flags.ManageRoles) ?? false;
                     if (!canManage || role.managed || role.position >= botRolePosition) {
-                        return res.status(400).json(APIResponse.badRequest('Fahrstuhl cannot assign this verification role. Move the bot role above it and allow Manage Roles.'));
+                        return res.status(400).json(APIResponse.badRequest('Bonk cannot assign this verification role. Move the bot role above it and allow Manage Roles.'));
                     }
                 }
 
@@ -3458,7 +3458,7 @@ class BotAPIServer {
                 const canManageRoles = me?.permissions?.has(PermissionsBitField.Flags.ManageRoles) ?? false;
                 const canManageChannels = me?.permissions?.has(PermissionsBitField.Flags.ManageChannels) ?? false;
                 if (!canManageRoles || !canManageChannels) {
-                    return res.status(400).json(APIResponse.badRequest('Fahrstuhl needs Manage Roles and Manage Channels to publish verification setup'));
+                    return res.status(400).json(APIResponse.badRequest('Bonk needs Manage Roles and Manage Channels to publish verification setup'));
                 }
 
                 const { getGuildConfig, setGuildConfig } = require('../utils/config');
@@ -3493,11 +3493,11 @@ class BotAPIServer {
                     role = await guild.roles.create({
                         name: 'Verifiziert',
                         permissions: [],
-                        reason: 'Fahrstuhl welcome verification setup',
+                        reason: 'Bonk welcome verification setup',
                     });
                 }
                 if (role.managed || role.position >= (me?.roles?.highest?.position ?? 0)) {
-                    return res.status(400).json(APIResponse.badRequest('Fahrstuhl cannot assign this verification role. Move the bot role above it or choose another role.'));
+                    return res.status(400).json(APIResponse.badRequest('Bonk cannot assign this verification role. Move the bot role above it or choose another role.'));
                 }
 
                 let channel = requestedChannelId ? await fetchGuildChannel(guild, requestedChannelId) : (current.verificationChannelId ? await fetchGuildChannel(guild, current.verificationChannelId) : null);
@@ -3508,7 +3508,7 @@ class BotAPIServer {
                     channel = await guild.channels.create({
                         name: 'verifizierung',
                         type: 0,
-                        reason: 'Fahrstuhl welcome verification setup',
+                        reason: 'Bonk welcome verification setup',
                         permissionOverwrites: [
                             {
                                 id: guild.roles.everyone.id,
@@ -3523,7 +3523,7 @@ class BotAPIServer {
                     });
                 }
                 if (!(channel.permissionsFor(me)?.has(PermissionsBitField.Flags.SendMessages) ?? false)) {
-                    return res.status(400).json(APIResponse.badRequest('Fahrstuhl cannot send messages in the verification channel'));
+                    return res.status(400).json(APIResponse.badRequest('Bonk cannot send messages in the verification channel'));
                 }
 
                 const embed = new EmbedBuilder()
@@ -3531,7 +3531,7 @@ class BotAPIServer {
                     .setDescription(description || 'Klicke auf den Button unten, um zu starten.')
                     .setColor(0x3b82f6);
                 if (header || avatar) embed.setAuthor(avatar ? { name: header || guild.name, iconURL: avatar } : { name: header || guild.name });
-                if (footer || footerIcon) embed.setFooter(footerIcon ? { text: footer || 'Fahrstuhl Verification', iconURL: footerIcon } : { text: footer || 'Fahrstuhl Verification' });
+                if (footer || footerIcon) embed.setFooter(footerIcon ? { text: footer || 'Bonk Verification', iconURL: footerIcon } : { text: footer || 'Bonk Verification' });
                 if (thumbnail) embed.setThumbnail(thumbnail);
                 fields.forEach(field => embed.addFields(field));
                 const verifyButton = (() => {
@@ -3608,7 +3608,7 @@ class BotAPIServer {
 
                 const me = guild.members.me || await guild.members.fetchMe().catch(() => null);
                 if (!(me?.permissions?.has(PermissionsBitField.Flags.ManageChannels) ?? false)) {
-                    return res.status(400).json(APIResponse.badRequest('Fahrstuhl benötigt Manage Channels für den Lockdown.'));
+                    return res.status(400).json(APIResponse.badRequest('Bonk benötigt Manage Channels für den Lockdown.'));
                 }
 
                 const { getGuildConfig } = require('../utils/config');
@@ -3631,8 +3631,8 @@ class BotAPIServer {
                 for (const [channelId, channel] of channels) {
                     if (channelId === verificationChannelId) continue;
                     try {
-                        await channel.permissionOverwrites.edit(guild.roles.everyone, { ViewChannel: false }, { reason: 'Fahrstuhl verification lockdown' });
-                        await channel.permissionOverwrites.edit(verificationRole, { ViewChannel: true }, { reason: 'Fahrstuhl verification lockdown' });
+                        await channel.permissionOverwrites.edit(guild.roles.everyone, { ViewChannel: false }, { reason: 'Bonk verification lockdown' });
+                        await channel.permissionOverwrites.edit(verificationRole, { ViewChannel: true }, { reason: 'Bonk verification lockdown' });
                         updated++;
                     } catch (_) { failed++; }
                 }
@@ -3665,7 +3665,7 @@ class BotAPIServer {
                     return res.status(400).json(APIResponse.badRequest(isGoodbye ? 'Goodbye channel is not configured' : 'Welcome channel is not configured'));
                 }
                 if (!(channel.permissionsFor(guild.members.me)?.has(PermissionsBitField.Flags.SendMessages) ?? false)) {
-                    return res.status(400).json(APIResponse.badRequest('Fahrstuhl cannot send messages in that channel'));
+                    return res.status(400).json(APIResponse.badRequest('Bonk cannot send messages in that channel'));
                 }
 
                 const member = guild.members.me || await guild.members.fetchMe().catch(() => null);
@@ -3991,10 +3991,10 @@ class BotAPIServer {
                 if (botMember) {
                     const perms = channel.permissionsFor(botMember);
                     if (!perms?.has('SendMessages')) {
-                        return res.status(400).json(APIResponse.badRequest('Fahrstuhl hat keine Schreibberechtigung in diesem Kanal'));
+                        return res.status(400).json(APIResponse.badRequest('Bonk hat keine Schreibberechtigung in diesem Kanal'));
                     }
                     if (!perms?.has('EmbedLinks')) {
-                        return res.status(400).json(APIResponse.badRequest('Fahrstuhl benötigt die Berechtigung "Links einbetten" in diesem Kanal'));
+                        return res.status(400).json(APIResponse.badRequest('Bonk benötigt die Berechtigung "Links einbetten" in diesem Kanal'));
                     }
                 }
 
@@ -4275,7 +4275,7 @@ class BotAPIServer {
                     const role = await fetchGuildRole(guild, row.roleId);
                     if (!role) return res.status(400).json(APIResponse.badRequest(`Role not found: ${row.roleId}`));
                     if (!botCanManageRoles || role.managed || role.position >= botRolePosition) {
-                        return res.status(400).json(APIResponse.badRequest(`Fahrstuhl cannot assign ${role.name}. Move the bot role above it and allow Manage Roles.`));
+                        return res.status(400).json(APIResponse.badRequest(`Bonk cannot assign ${role.name}. Move the bot role above it and allow Manage Roles.`));
                     }
                 }
 
@@ -4358,7 +4358,7 @@ class BotAPIServer {
                     return res.status(400).json(APIResponse.badRequest('Configure at least one role first'));
                 }
                 if (!(guild.members.me?.permissionsIn(channel)?.has(PermissionsBitField.Flags.SendMessages) ?? false)) {
-                    return res.status(400).json(APIResponse.badRequest('Fahrstuhl cannot send messages in this channel'));
+                    return res.status(400).json(APIResponse.badRequest('Bonk cannot send messages in this channel'));
                 }
 
                 const embed = new EmbedBuilder()
@@ -5783,13 +5783,13 @@ class BotAPIServer {
                 const access = await this.getDashboardGuildAccess(req, String(guildId));
                 if (!access.allowed) return res.status(403).json(APIResponse.forbidden('No access to moderate this guild'));
                 if (!(guild.members.me?.permissions?.has(PermissionsBitField.Flags.KickMembers) ?? false)) {
-                    return res.status(403).json(APIResponse.forbidden('Fahrstuhl needs Kick Members permission'));
+                    return res.status(403).json(APIResponse.forbidden('Bonk needs Kick Members permission'));
                 }
 
                 const member = await guild.members.fetch(String(userId)).catch(() => null);
                 if (!member) return res.status(404).json(APIResponse.notFound('Member not found'));
                 if (!member.kickable) {
-                    return res.status(400).json(APIResponse.badRequest('Fahrstuhl cannot kick this member. Check role order and permissions.'));
+                    return res.status(400).json(APIResponse.badRequest('Bonk cannot kick this member. Check role order and permissions.'));
                 }
 
                 const auditReason = `${reason || 'Dashboard kick'} | by ${dashboardActor(req)}`;
@@ -5820,12 +5820,12 @@ class BotAPIServer {
                 const access = await this.getDashboardGuildAccess(req, String(guildId));
                 if (!access.allowed) return res.status(403).json(APIResponse.forbidden('No access to moderate this guild'));
                 if (!(guild.members.me?.permissions?.has(PermissionsBitField.Flags.BanMembers) ?? false)) {
-                    return res.status(403).json(APIResponse.forbidden('Fahrstuhl needs Ban Members permission'));
+                    return res.status(403).json(APIResponse.forbidden('Bonk needs Ban Members permission'));
                 }
 
                 const member = await guild.members.fetch(String(userId)).catch(() => null);
                 if (member && !member.bannable) {
-                    return res.status(400).json(APIResponse.badRequest('Fahrstuhl cannot ban this member. Check role order and permissions.'));
+                    return res.status(400).json(APIResponse.badRequest('Bonk cannot ban this member. Check role order and permissions.'));
                 }
 
                 const auditReason = `${reason || 'Dashboard ban'} | by ${dashboardActor(req)}`;
@@ -5857,7 +5857,7 @@ class BotAPIServer {
                 const access = await this.getDashboardGuildAccess(req, String(guildId));
                 if (!access.allowed) return res.status(403).json(APIResponse.forbidden('No access to moderate this guild'));
                 if (!(guild.members.me?.permissions?.has(PermissionsBitField.Flags.BanMembers) ?? false)) {
-                    return res.status(403).json(APIResponse.forbidden('Fahrstuhl needs Ban Members permission'));
+                    return res.status(403).json(APIResponse.forbidden('Bonk needs Ban Members permission'));
                 }
 
                 const ban = await guild.bans.fetch(String(userId)).catch(() => null);
@@ -8074,7 +8074,7 @@ class BotAPIServer {
                 label: `Bot role above ${role.name}`,
                 ok: botRolePosition > role.position,
                 impact: `Bot kann Mitglieder mit ${role.name} sonst eventuell nicht verwalten.`,
-                fix: `Ziehe die Fahrstuhl-Bot-Rolle in Discord über "${role.name}".`,
+                fix: `Ziehe die Bonk-Rolle in Discord über "${role.name}".`,
             });
         }
 
@@ -8369,10 +8369,10 @@ class BotAPIServer {
                     const me = guild.members.me || await guild.members.fetchMe().catch(() => null);
                     const perms = me ? channel.permissionsFor(me) : null;
                     if (!perms?.has(PermissionsBitField.Flags.SendMessages)) {
-                        return res.status(400).json(APIResponse.badRequest('Fahrstuhl cannot send messages in this announcement channel'));
+                        return res.status(400).json(APIResponse.badRequest('Bonk cannot send messages in this announcement channel'));
                     }
                     if (!perms?.has(PermissionsBitField.Flags.EmbedLinks)) {
-                        return res.status(400).json(APIResponse.badRequest('Fahrstuhl needs Embed Links in this announcement channel'));
+                        return res.status(400).json(APIResponse.badRequest('Bonk needs Embed Links in this announcement channel'));
                     }
                 }
 

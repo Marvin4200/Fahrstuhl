@@ -102,7 +102,7 @@ class WebhooksManager {
                     timeout: 5000,
                     headers: {
                         'Content-Type': 'application/json',
-                        'User-Agent': 'Fahrstuhl-Bot/1.0'
+                        'User-Agent': 'Bonk/1.0'
                     }
                 });
                 console.log(`✓ Webhook triggered: ${webhook.name} (${eventType})`);

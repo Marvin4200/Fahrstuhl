@@ -1,5 +1,5 @@
 /**
- * Design System & Constants for Fahrstuhl Bot
+ * Design System & Constants for Bonk
  * Ensures consistent styling across all commands
  */
 

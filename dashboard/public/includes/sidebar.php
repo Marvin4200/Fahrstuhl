@@ -292,7 +292,7 @@ $legalItems = [
                         'title' => 'Erste Schritte',
                         'description' => 'Bot fehlt noch',
                         'items' => [
-                            ['page' => 'invite', 'icon' => '🚀', 'label' => 'Bot einladen', 'description' => 'Fahrstuhl auf diesen Server holen'],
+                            ['page' => 'invite', 'icon' => '🚀', 'label' => 'Bot einladen', 'description' => 'Bonk auf diesen Server holen'],
                         ],
                     ]];
                 }

@@ -11,7 +11,7 @@ requireLogin();
     <div class="page-header-row">
         <div>
             <h1>🤖 Moderation & Community sind umgezogen</h1>
-            <p class="subtitle">Diese Funktionen laufen jetzt über unseren neuen Bot EselModerator statt über Fahrstuhl.</p>
+            <p class="subtitle">Diese Funktionen laufen jetzt über unseren neuen Bot EselModerator statt über Bonk.</p>
         </div>
     </div>
 </div>
@@ -21,7 +21,7 @@ requireLogin();
     <p style="color:var(--text-secondary); margin-bottom:1rem;">
         Moderation (Cases, Kicks/Bans/Timeouts), AutoMod, Logging, Tickets, Welcome-Nachrichten,
         Leveling, Reaction Roles, Social Alerts, Free-Games-Benachrichtigungen, Temp-Voice und
-        Server-Backups werden von Fahrstuhl nicht mehr ausgewertet — egal was hier im Dashboard
+        Server-Backups werden von Bonk nicht mehr ausgewertet — egal was hier im Dashboard
         noch eingestellt ist. Alle Einstellungen dafür findest du jetzt bei EselModerator.
     </p>
     <a class="btn btn-primary" href="https://discord.com/api/oauth2/authorize?client_id=1545456084754628658&permissions=1099798277142&scope=bot%20applications.commands" target="_blank" rel="noopener">
@@ -30,10 +30,10 @@ requireLogin();
 </div>
 
 <div class="section">
-    <h2>Was bei Fahrstuhl bleibt</h2>
+    <h2>Was bei Bonk bleibt</h2>
     <p style="color:var(--text-secondary);">
-        Die Troll-Effekte (Fahrstuhl/Ghost/Mute/Mirror/Deafen), die Shield-Wirtschaft und die
-        täglichen Rewards (Daily/Voice/Promo) sind der Kern von Fahrstuhl und bleiben unverändert
+        Die Troll-Effekte (Bonk/Ghost/Mute/Mirror/Deafen), die Shield-Wirtschaft und die
+        täglichen Rewards (Daily/Voice/Promo) sind der Kern von Bonk und bleiben unverändert
         hier — dafür brauchst du EselModerator nicht.
     </p>
 </div>

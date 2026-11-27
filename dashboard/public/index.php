@@ -168,8 +168,8 @@ $supportUrl = 'https://discord.gg/zfzDHKcWDx';
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fahrstuhl – Discord-Fun-Bot · txxle.de</title>
-<meta name="description" content="Fahrstuhl ist ein Discord-Bot für Voice-Trolls wie Elevator und Ghost, mit Shields, Rewards und Web-Dashboard. Ein Projekt von txxle.de.">
+<title>Bonk – Discord-Fun-Bot · txxle.de</title>
+<meta name="description" content="Bonk ist ein Discord-Bot für Voice-Trolls wie Elevator und Ghost, mit Shields, Rewards und Web-Dashboard. Ein Projekt von txxle.de.">
 <meta name="theme-color" content="#070a12">
 <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/img/favicon.svg">
 <script>
@@ -252,7 +252,7 @@ footer a:hover{color:var(--text)}
 <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
 
 <div class="top">
-  <div class="crumb"><a href="/">txxle.de</a><span class="sep">/</span><span>Fahrstuhl</span></div>
+  <div class="crumb"><a href="/">txxle.de</a><span class="sep">/</span><span>Bonk</span></div>
   <nav>
     <a class="btn alt sm hide-sm" href="<?= BASE_URL ?>/pages/stats.php">Statistiken</a>
     <a class="btn sm" href="<?= esc($authUrl) ?>">Login</a>
@@ -262,12 +262,12 @@ footer a:hover{color:var(--text)}
 
 <main>
 <header class="hero">
-  <div class="logo" aria-hidden="true">🛗</div>
+  <div class="logo" aria-hidden="true">🔨</div>
   <div class="chips">
     <span class="chip"><span class="dot"></span><span>Online auf <b><?= formatNum($servers) ?></b> Servern</span></span>
     <span class="chip">Top-Befehl: <b>/<?= esc($topCommand) ?></b></span>
   </div>
-  <h1><span>Fahrstuhl</span></h1>
+  <h1><span>Bonk</span></h1>
   <p class="sub">Der Discord-Bot für Chaos im Sprachkanal: Elevator, Ghost, Mirror und mehr, dazu Shields zum Schutz und ein Dashboard im Browser. Komplett kostenlos.</p>
   <div class="cta">
     <a class="btn" href="<?= esc($inviteUrl) ?>">Zum Server hinzufügen</a>
@@ -298,7 +298,7 @@ footer a:hover{color:var(--text)}
   <h2>In drei Schritten startklar</h2>
   <p class="lead">Einladen, einloggen, loslegen.</p>
   <div class="steps">
-    <div class="step"><b>1</b><h3>Bot hinzufügen</h3><p>Fahrstuhl mit den nötigen Rechten auf deinen Server einladen.</p></div>
+    <div class="step"><b>1</b><h3>Bot hinzufügen</h3><p>Bonk mit den nötigen Rechten auf deinen Server einladen.</p></div>
     <div class="step"><b>2</b><h3>Server wählen</h3><p>Mit Discord einloggen und den Server im Dashboard auswählen.</p></div>
     <div class="step"><b>3</b><h3>Chaos starten</h3><p>Im Sprachkanal <code>/elevator @user</code> ausprobieren.</p></div>
   </div>
@@ -306,7 +306,7 @@ footer a:hover{color:var(--text)}
 </section>
 
 <footer>
-  <span>Fahrstuhl · ein Projekt von <a href="/">txxle.de</a></span>
+  <span>Bonk · ein Projekt von <a href="/">txxle.de</a></span>
   <a href="<?= BASE_URL ?>/pages/privacy.php">Datenschutz</a>
   <a href="<?= BASE_URL ?>/pages/terms.php">Nutzungsbedingungen</a>
   <a href="<?= esc($supportUrl) ?>">Support-Server</a>

@@ -209,7 +209,7 @@ $atFeedLimit    = !$socialBlocked && $maxFeeds >= 0 && $activeFeedCount >= $maxF
                         </div>
                         <div class="social-field">
                             <label>Name</label>
-                            <input name="feedLabel[<?php echo $index; ?>]" maxlength="80" placeholder="z.B. Fahrstuhl YouTube" value="<?php echo esc($feed['label'] ?? ''); ?>">
+                            <input name="feedLabel[<?php echo $index; ?>]" maxlength="80" placeholder="z.B. Bonk YouTube" value="<?php echo esc($feed['label'] ?? ''); ?>">
                         </div>
                         <div class="social-field">
                             <label>Quelle</label>
@@ -236,7 +236,7 @@ $atFeedLimit    = !$socialBlocked && $maxFeeds >= 0 && $activeFeedCount >= $maxF
     <aside class="social-panel social-preview">
         <h2 style="margin:0;"><?= t('so.preview') ?></h2>
         <div class="social-post">
-            <strong>Fahrstuhl Bot ist live</strong>
+            <strong>Bonk ist live</strong>
             <div class="social-muted">@everyone Twitch: Neuer Livestream<br>https://twitch.tv/fahrstuhl</div>
         </div>
         <div>

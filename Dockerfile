@@ -19,6 +19,8 @@ COPY --chown=node:node package*.json ./
 RUN npm ci --omit=dev || npm install --omit=dev
 
 COPY --chown=node:node . .
+# Laufzeit-Ordner, die nicht im Git liegen (z.B. ./fallback-data), muss der node-User anlegen koennen.
+RUN mkdir -p /app/fallback-data && chown node:node /app /app/fallback-data
 
 ENV NODE_ENV=production
 USER node

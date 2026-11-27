@@ -30,15 +30,17 @@ function dashboardBaseUrl() {
     }
 }
 
+// Seiten des Dashboards (web/): /servers, /servers/<id>, /servers/<id>/settings, /servers/<id>/stats.
+// Die alten PHP-Namen ("portal", "serverconfig") werden auf die neuen Routen abgebildet.
+const DASHBOARD_ROUTES = { portal: "", overview: "", serverconfig: "/settings", settings: "/settings", stats: "/stats" };
+function DASHBOARD_PATH(page, guildId) {
+    const id = /^\d{15,25}$/.test(String(guildId || "")) ? String(guildId) : "";
+    if (!id) return "/servers";
+    const suffix = DASHBOARD_ROUTES[String(page || "portal")] ?? "";
+    return `/servers/${id}${suffix}`;
+}
 function dashboardPageUrl(page, params = {}) {
-    const pageName = String(page || "portal").replace(/[^a-z0-9_-]/gi, "");
-    const query = new URLSearchParams();
-    Object.entries(params || {}).forEach(([key, value]) => {
-        if (value === undefined || value === null || value === "") return;
-        query.set(key, String(value));
-    });
-    const queryString = query.toString();
-    return `${dashboardBaseUrl()}/pages/${pageName}.php${queryString ? `?${queryString}` : ""}`;
+    return `${dashboardBaseUrl()}${DASHBOARD_PATH(page, params && params.guildId)}`;
 }
 
 const commands = [
@@ -1819,7 +1821,7 @@ async function handleInteraction(interaction, dependencies) {
 
         if (interaction.commandName === "dashboard") {
             const dashboardUrl = dashboardBaseUrl();
-            const serverUrl = dashboardPageUrl("portal");
+            const serverUrl = dashboardPageUrl("portal", { guildId: interaction.guildId });
             const isAdmin = interaction.memberPermissions?.has(PermissionsBitField.Flags.Administrator);
 
             const embed = new EmbedBuilder()
@@ -1925,7 +1927,7 @@ async function handleInteraction(interaction, dependencies) {
                         ].join("\n"),
                         inline: true,
                     },
-                    { name: "Dashboard", value: L(`[Öffnen](${dashboardPageUrl("portal")})`, `[Open](${dashboardPageUrl("portal")})`), inline: false }
+                    { name: "Dashboard", value: L(`[Öffnen](${dashboardPageUrl("portal", { guildId: interaction.guildId })})`, `[Open](${dashboardPageUrl("portal", { guildId: interaction.guildId })})`), inline: false }
                 )
                 .setFooter({ text: `Server ID: ${interaction.guildId}` })
                 .setTimestamp();

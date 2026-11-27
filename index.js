@@ -125,7 +125,8 @@ function buildDashboardSetupUrl(guildId) {
     const baseUrl = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || "https://txxle.de/bonk")
         .trim()
         .replace(/\/+$/, "");
-    return `${baseUrl}/pages/serverconfig.php?guildId=${encodeURIComponent(String(guildId || ""))}`;
+    const id = /^\d{15,25}$/.test(String(guildId || "")) ? String(guildId) : "";
+    return id ? `${baseUrl}/servers/${id}/settings` : `${baseUrl}/servers`;
 }
 
 function hasInitialGuildSetup(config = {}) {

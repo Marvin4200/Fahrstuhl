@@ -271,15 +271,17 @@ function buildDashboardPublicBaseUrl() {
     }
 }
 
+// Seiten des Dashboards (web/): /servers, /servers/<id>, /servers/<id>/settings, /servers/<id>/stats.
+// Die alten PHP-Namen ("portal", "serverconfig") werden auf die neuen Routen abgebildet.
+const DASHBOARD_ROUTES = { portal: "", overview: "", serverconfig: "/settings", settings: "/settings", stats: "/stats" };
+function DASHBOARD_PATH(page, guildId) {
+    const id = /^\d{15,25}$/.test(String(guildId || "")) ? String(guildId) : "";
+    if (!id) return "/servers";
+    const suffix = DASHBOARD_ROUTES[String(page || "portal")] ?? "";
+    return `/servers/${id}${suffix}`;
+}
 function buildDashboardPageLink(page, params = {}) {
-    const pageName = String(page || 'portal').replace(/[^a-z0-9_-]/gi, '');
-    const query = new URLSearchParams();
-    Object.entries(params || {}).forEach(([key, value]) => {
-        if (value === undefined || value === null || value === '') return;
-        query.set(key, String(value));
-    });
-    const queryString = query.toString();
-    return `${buildDashboardPublicBaseUrl()}/pages/${pageName}.php${queryString ? `?${queryString}` : ''}`;
+    return `${buildDashboardPublicBaseUrl()}${DASHBOARD_PATH(page, params && params.guildId)}`;
 }
 
 async function fetchGuildChannel(guild, channelId) {

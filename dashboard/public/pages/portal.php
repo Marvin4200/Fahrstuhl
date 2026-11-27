@@ -879,7 +879,6 @@ $portalRecentStats = [
 
     <div class="dashboard-inline-actions" style="justify-content:center; padding-top:0.25rem;">
         <a href="https://top.gg/bot/1487187616674611321/vote" target="_blank" class="btn-icon btn-secondary-ui">⭐ Vote</a>
-        <a href="redeem.php" class="btn-icon btn-secondary-ui">🎟️ Redeem</a>
         <a href="https://discord.gg/zfzDHKcWDx" target="_blank" class="btn-icon btn-secondary-ui">💬 Support</a>
     </div>
 </div>

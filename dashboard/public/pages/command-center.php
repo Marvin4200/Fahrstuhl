@@ -347,13 +347,11 @@ $streamAuth['signature'] = $hasLiveActivity ? (string)($streamAuth['signature'] 
             <h1>Command Center</h1>
             <div class="dashboard-page-meta">
                 <span class="status-badge <?= $guildId !== '' ? 'active' : 'inactive' ?>"><?= $guildId !== '' ? 'Server aktiv' : 'Kein Server' ?></span>
-                <span class="status-badge info">Plan: <?= esc(strtoupper($guildTier)) ?></span>
                 <span class="status-badge <?= $hasLiveActivity ? 'active' : 'premium' ?>"><?= $hasLiveActivity ? 'LIVE aktiv' : 'LIVE Premium' ?></span>
             </div>
         </div>
         <div class="dashboard-page-actions">
             <a href="https://discord.com/oauth2/authorize?client_id=1487187616674611321&permissions=1654096264208&scope=bot+applications.commands" target="_blank" rel="noopener" class="btn-icon btn-primary-ui"><span class="i">➕</span> Bot einladen</a>
-            <a href="<?= esc(dashboardPageUrl('server-plans')) ?>" class="btn-icon btn-secondary-ui"><span class="i">💎</span> Upgrade</a>
         </div>
     </section>
 

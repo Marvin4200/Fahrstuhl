@@ -163,678 +163,186 @@ $inviteUrl = 'https://discord.com/oauth2/authorize?' . http_build_query([
 ]);
 $supportUrl = 'https://discord.gg/zfzDHKcWDx';
 ?>
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fahrstuhl Bot - Der Fun-Bot der Eselbande</title>
-    <style>
-        :root {
-            --bg: #0b0f16;
-            --panel: #151b26;
-            --panel-2: #1f2837;
-            --line: rgba(226, 232, 240, .12);
-            --text: #f8fafc;
-            --muted: #a7b0bf;
-            --brand: #5865f2;
-            --green: #57f287;
-            --amber: #f0b232;
-            --coral: #ff6b6b;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            min-height: 100vh;
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-        }
-        a { color: inherit; text-decoration: none; }
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            min-height: 72px;
-            padding: 0 5vw;
-            background: rgba(11, 15, 22, .82);
-            backdrop-filter: blur(18px);
-            border-bottom: 1px solid var(--line);
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: .7rem;
-            font-weight: 900;
-            letter-spacing: 0;
-        }
-        .brand-mark {
-            width: 38px;
-            height: 38px;
-            display: grid;
-            place-items: center;
-            border-radius: 8px;
-            background: #5865f2;
-            color: #fff;
-            font-weight: 950;
-            box-shadow: 0 12px 28px rgba(88, 101, 242, .35);
-        }
-        .nav {
-            display: flex;
-            align-items: center;
-            gap: 1.2rem;
-            color: var(--muted);
-            font-weight: 700;
-            font-size: .92rem;
-        }
-        .nav a:hover { color: var(--text); }
-        .nav-invite {
-            padding: .62rem .9rem;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            color: #fff;
-            background: rgba(255,255,255,.04);
-        }
-        .nav-cta {
-            padding: .62rem .9rem;
-            border: 1px solid rgba(88, 101, 242, .48);
-            border-radius: 8px;
-            color: #fff;
-            background: rgba(88, 101, 242, .2);
-        }
-        .hero {
-            min-height: calc(88svh - 72px);
-            display: grid;
-            grid-template-columns: minmax(0, .92fr) minmax(420px, 1.08fr);
-            align-items: center;
-            gap: 4vw;
-            padding: 58px 5vw 62px;
-            position: relative;
-            overflow: hidden;
-            background-image:
-                linear-gradient(90deg, rgba(11,15,22,.96) 0%, rgba(11,15,22,.82) 38%, rgba(11,15,22,.44) 100%),
-                url("<?= BASE_URL ?>/assets/img/fahrstuhl-hero.png");
-            background-size: cover;
-            background-position: center right;
-        }
-        .hero-copy { max-width: 690px; position: relative; z-index: 1; }
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: .55rem;
-            color: #dbeafe;
-            font-size: .82rem;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: .08em;
-            margin-bottom: 1.1rem;
-        }
-        .pulse {
-            width: .62rem;
-            height: .62rem;
-            border-radius: 99px;
-            background: var(--green);
-            box-shadow: 0 0 0 6px rgba(87, 242, 135, .14);
-        }
-        h1 {
-            font-size: clamp(3.4rem, 8vw, 7.8rem);
-            line-height: .88;
-            letter-spacing: 0;
-            margin-bottom: 1.1rem;
-        }
-        .hero-sub {
-            max-width: 660px;
-            color: #d4dae5;
-            font-size: clamp(1.04rem, 1.6vw, 1.38rem);
-            margin-bottom: 2rem;
-        }
-        .hero-proof {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: .55rem;
-            margin-bottom: 1.15rem;
-        }
-        .proof-pill {
-            display: inline-flex;
-            align-items: center;
-            min-height: 30px;
-            padding: .28rem .62rem;
-            border-radius: 999px;
-            border: 1px solid var(--line);
-            background: rgba(21, 27, 38, .72);
-            color: #dce7f7;
-            font-size: .78rem;
-            font-weight: 850;
-        }
-        .hero-actions {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: .8rem;
-            margin-bottom: 2rem;
-        }
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 46px;
-            padding: .76rem 1.05rem;
-            border-radius: 8px;
-            font-weight: 900;
-            border: 1px solid transparent;
-            transition: transform .16s ease, border-color .16s ease, background .16s ease;
-        }
-        .btn:hover { transform: translateY(-2px); }
-        .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 18px 42px rgba(88, 101, 242, .32); }
-        .btn-secondary { border-color: var(--line); background: rgba(21, 27, 38, .72); color: #fff; }
-        .hero-stats {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 150px));
-            gap: .75rem;
-        }
-        .stat {
-            border: 1px solid var(--line);
-            background: rgba(21, 27, 38, .74);
-            border-radius: 8px;
-            padding: .82rem .9rem;
-        }
-        .stat strong { display: block; font-size: 1.45rem; line-height: 1; }
-        .stat span { display: block; color: var(--muted); font-size: .76rem; font-weight: 800; text-transform: uppercase; margin-top: .36rem; }
-        .hero-console {
-            align-self: end;
-            justify-self: end;
-            width: min(100%, 520px);
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            background: rgba(15, 20, 30, .82);
-            box-shadow: 0 28px 90px rgba(0,0,0,.45);
-            backdrop-filter: blur(10px);
-            overflow: hidden;
-        }
-        .console-head { display: flex; gap: .44rem; padding: .75rem; border-bottom: 1px solid var(--line); }
-        .dot { width: .65rem; height: .65rem; border-radius: 99px; background: var(--coral); }
-        .dot:nth-child(2) { background: var(--amber); }
-        .dot:nth-child(3) { background: var(--green); }
-        .console-body { padding: 1rem; display: grid; gap: .7rem; }
-        .console-line {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            color: #dbeafe;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: .86rem;
-        }
-        .console-line span { color: var(--green); }
-        .trust-strip {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 1px;
-            background: var(--line);
-            border-top: 1px solid var(--line);
-            border-bottom: 1px solid var(--line);
-        }
-        .trust-item {
-            min-height: 112px;
-            padding: 1.25rem 5vw;
-            background: #0f141d;
-        }
-        .trust-item b { display: block; font-size: 1.02rem; margin-bottom: .35rem; }
-        .trust-item span { color: var(--muted); font-size: .88rem; font-weight: 650; }
-        .band {
-            padding: 64px 5vw;
-            border-top: 1px solid var(--line);
-            background: #10151f;
-        }
-        .band.alt { background: #0d1119; }
-        .section-head {
-            display: flex;
-            align-items: end;
-            justify-content: space-between;
-            gap: 2rem;
-            margin-bottom: 1.4rem;
-        }
-        .section-head h2 { font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1; letter-spacing: 0; }
-        .section-head p { color: var(--muted); max-width: 520px; font-weight: 650; }
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: .9rem;
-        }
-        .feature {
-            min-height: 210px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            background: var(--panel);
-            padding: 1.05rem;
-        }
-        .feature b {
-            font-size: 1.08rem;
-            display: block;
-            margin-bottom: .5rem;
-        }
-        .feature p { color: var(--muted); font-size: .93rem; }
-        .feature-tag {
-            width: fit-content;
-            color: #0b0f16;
-            background: var(--green);
-            border-radius: 999px;
-            padding: .22rem .55rem;
-            font-size: .68rem;
-            font-weight: 950;
-            text-transform: uppercase;
-        }
-        .feature:nth-child(2) .feature-tag { background: var(--amber); }
-        .feature:nth-child(3) .feature-tag { background: #93c5fd; }
-        .feature:nth-child(4) .feature-tag { background: #fda4af; }
-        .plugin-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: .9rem;
-            margin-top: .95rem;
-        }
-        .plugin-card {
-            position: relative;
-            min-height: 178px;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            background: linear-gradient(180deg, rgba(31,40,55,.94), rgba(17,24,39,.96));
-            padding: 1rem;
-            overflow: hidden;
-        }
-        .plugin-card::after {
-            content: "";
-            position: absolute;
-            right: -26px;
-            top: -26px;
-            width: 120px;
-            height: 120px;
-            border-radius: 999px;
-            background: rgba(88, 101, 242, .18);
-        }
-        .plugin-card:nth-child(2)::after { background: rgba(87, 242, 135, .14); }
-        .plugin-card:nth-child(3)::after { background: rgba(240, 178, 50, .16); }
-        .plugin-card:nth-child(4)::after { background: rgba(255, 107, 107, .14); }
-        .plugin-card:nth-child(5)::after { background: rgba(147, 197, 253, .15); }
-        .plugin-card:nth-child(6)::after { background: rgba(253, 164, 175, .14); }
-        .plugin-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-bottom: .8rem;
-            position: relative;
-            z-index: 1;
-        }
-        .plugin-icon {
-            width: 42px;
-            height: 42px;
-            display: grid;
-            place-items: center;
-            border-radius: 8px;
-            background: rgba(255,255,255,.08);
-            color: #fff;
-            font-weight: 950;
-        }
-        .plugin-state {
-            color: var(--green);
-            border: 1px solid rgba(87, 242, 135, .35);
-            border-radius: 999px;
-            padding: .16rem .46rem;
-            font-size: .68rem;
-            font-weight: 950;
-            text-transform: uppercase;
-        }
-        .plugin-card h3 { font-size: 1.12rem; margin-bottom: .44rem; position: relative; z-index: 1; }
-        .plugin-card p { color: var(--muted); font-size: .92rem; position: relative; z-index: 1; }
-        .workflow {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-        .workflow-panel {
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            background: var(--panel);
-            padding: 1.2rem;
-        }
-        .workflow-panel h3 { font-size: 1.22rem; margin-bottom: .8rem; }
-        .rows { display: grid; gap: .58rem; }
-        .row {
-            display: grid;
-            grid-template-columns: 104px 1fr auto;
-            align-items: center;
-            gap: .8rem;
-            padding: .72rem;
-            border-radius: 8px;
-            background: rgba(255,255,255,.035);
-            color: #dfe5ef;
-        }
-        .badge {
-            width: fit-content;
-            border: 1px solid rgba(240, 178, 50, .45);
-            color: var(--amber);
-            border-radius: 999px;
-            padding: .18rem .5rem;
-            font-size: .72rem;
-            font-weight: 900;
-            text-transform: uppercase;
-        }
-        .steps {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: .9rem;
-            margin-top: .95rem;
-        }
-        .step {
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            background: var(--panel);
-            padding: 1rem;
-            min-height: 170px;
-        }
-        .step-number {
-            display: grid;
-            place-items: center;
-            width: 38px;
-            height: 38px;
-            border-radius: 8px;
-            background: var(--brand);
-            font-weight: 950;
-            margin-bottom: .8rem;
-        }
-        .step h3 { font-size: 1.12rem; margin-bottom: .42rem; }
-        .step p { color: var(--muted); font-size: .93rem; }
-        .compare {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-        .compare-card {
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            background: var(--panel);
-            padding: 1.2rem;
-        }
-        .compare-card h3 { margin-bottom: .75rem; }
-        .check-list { display: grid; gap: .55rem; color: #dfe5ef; }
-        .check-list div {
-            display: flex;
-            align-items: center;
-            gap: .65rem;
-            padding: .55rem .65rem;
-            border-radius: 8px;
-            background: rgba(255,255,255,.035);
-        }
-        .check {
-            width: 22px;
-            height: 22px;
-            display: grid;
-            place-items: center;
-            border-radius: 999px;
-            background: rgba(87,242,135,.16);
-            color: var(--green);
-            font-weight: 950;
-            flex: 0 0 auto;
-        }
-        .final-cta {
-            min-height: 360px;
-            display: grid;
-            place-items: center;
-            text-align: center;
-            background: #111827;
-            border-top: 1px solid var(--line);
-            padding: 64px 5vw;
-        }
-        .final-cta h2 { font-size: clamp(2.3rem, 5vw, 4.8rem); line-height: .96; margin-bottom: 1rem; }
-        .final-cta p { color: var(--muted); max-width: 680px; margin: 0 auto 1.5rem; font-size: 1.08rem; }
-        footer {
-            display: flex;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
-            padding: 1.2rem 5vw;
-            color: var(--muted);
-            background: #0b0f16;
-            border-top: 1px solid var(--line);
-            font-size: .88rem;
-        }
-        footer a { color: #dbeafe; margin-left: 1rem; }
-        @media (max-width: 980px) {
-            .nav a:not(.nav-cta) { display: none; }
-            .hero {
-                grid-template-columns: 1fr;
-                background-position: 62% center;
-                padding-top: 44px;
-            }
-            .hero-console { justify-self: start; }
-            .feature-grid, .plugin-grid, .workflow, .compare, .trust-strip, .steps { grid-template-columns: 1fr 1fr; }
-        }
-        @media (max-width: 640px) {
-            .topbar { padding: 0 1rem; }
-            .hero, .band, .final-cta { padding-left: 1rem; padding-right: 1rem; }
-            .hero-stats { grid-template-columns: 1fr; }
-            .feature-grid, .plugin-grid, .workflow, .compare, .trust-strip, .steps { grid-template-columns: 1fr; }
-            .section-head { display: block; }
-            .section-head p { margin-top: .8rem; }
-            .row { grid-template-columns: 1fr; }
-            footer a { margin-left: 0; margin-right: 1rem; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fahrstuhl – Discord-Fun-Bot · txxle.de</title>
+<meta name="description" content="Fahrstuhl ist ein Discord-Bot für Voice-Trolls wie Elevator und Ghost, mit Shields, Rewards und Web-Dashboard. Ein Projekt von txxle.de.">
+<meta name="theme-color" content="#070a12">
+<link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/img/favicon.svg">
+<script>
+try{var th=localStorage.getItem('txxle-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=th}catch(e){document.documentElement.dataset.theme='dark'}
+</script>
+<style>
+:root{--bg:#070a12;--card:#0f1524;--card2:#142048;--line:#1e2a45;--text:#eaf0fb;--muted:#8d9ab5;--blue:#4a7df2;--blue2:#2f5fd6;--green:#34d399;--star:#cfe0ff;--glow:#4a7df224;--orb:.55;color-scheme:dark}
+:root[data-theme=light]{--bg:#f3f6fc;--card:#ffffff;--card2:#e8efff;--line:#d5dded;--text:#0f172a;--muted:#55627c;--star:#3d63d1;--glow:#4a7df21c;--orb:.22;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;position:relative;transition:background .3s,color .3s}
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:var(--orb);pointer-events:none;animation:float 16s ease-in-out infinite}
+.orb.a{width:520px;height:520px;background:#2f5fd6;top:-180px;left:-120px}
+.orb.b{width:440px;height:440px;background:#7c3aed;top:120px;right:-140px;animation-delay:-6s}
+.orb.c{width:360px;height:360px;background:#0ea5e9;bottom:-160px;left:35%;animation-delay:-11s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,30px) scale(1.12)}}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.crumb{display:flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;color:var(--text)}
+.crumb a{color:var(--muted);text-decoration:none;font-weight:600}
+.crumb a:hover{color:var(--text)}
+.crumb .sep{color:var(--muted);opacity:.6}
+.top nav{display:flex;align-items:center;gap:8px}
+.tool{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--text);cursor:pointer;font-size:1.05rem;display:grid;place-items:center;transition:transform .15s,border-color .15s}
+.tool:hover{transform:translateY(-2px);border-color:var(--blue)}
+main{position:relative;max-width:1040px;margin:0 auto;padding:120px 20px 40px}
+header.hero{text-align:center;margin-bottom:56px}
+.logo{width:84px;height:84px;border-radius:22px;display:inline-grid;place-items:center;font-size:2.6rem;background:linear-gradient(135deg,var(--card2),var(--card));box-shadow:0 10px 60px #4a7df270,0 0 0 1px #ffffff18;animation:pop .8s cubic-bezier(.2,.9,.3,1.2) both}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px;animation:rise .7s .1s both}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(8px);color:var(--muted);font-size:.85rem}
+.chip b{color:var(--text)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #34d39980}70%{box-shadow:0 0 0 9px #34d39900}100%{box-shadow:0 0 0 0 #34d39900}}
+h1{font-size:clamp(2.6rem,8vw,4.6rem);line-height:1.05;margin-top:22px;letter-spacing:-.035em;font-weight:800;animation:rise .7s .15s both}
+h1 span{background:linear-gradient(120deg,#7aa2ff 0%,#a78bfa 50%,#38bdf8 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.sub{color:var(--muted);margin:16px auto 0;font-size:1.15rem;max-width:58ch;animation:rise .7s .25s both}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px;animation:rise .7s .3s both}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;text-decoration:none;font-weight:600;box-shadow:0 6px 20px -6px #4a7df2aa;transition:filter .15s}
+.btn::after{content:"→";transition:transform .15s}
+.btn:hover{filter:brightness(1.12)}.btn:hover::after{transform:translateX(4px)}
+.btn.alt{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.btn.alt::after{content:none}
+.btn.sm{padding:8px 14px;font-size:.9rem}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{--mx:50%;--my:0%;position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px;transition:transform .15s ease-out,border-color .2s,box-shadow .2s,background .3s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(360px circle at var(--mx) var(--my),var(--glow),transparent 70%);opacity:0;transition:opacity .25s;pointer-events:none}
+.card:hover{border-color:#4a7df2aa;box-shadow:0 18px 50px -18px #4a7df266;transform:translateY(-3px)}
+.card:hover::before{opacity:1}
+.card i{font-style:normal;font-size:1.6rem}
+.tag{font-size:.72rem;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.card h3{font-size:1.2rem;letter-spacing:-.01em}
+.card p{color:var(--muted);font-size:.95rem}
+section.block{margin-top:84px}
+section.block h2{font-size:1.7rem;letter-spacing:-.02em;margin-bottom:8px}
+section.block>p.lead{color:var(--muted);max-width:60ch;margin-bottom:26px}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+.nums{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.num{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+.num b{display:block;font-size:2.2rem;letter-spacing:-.03em;background:linear-gradient(120deg,#7aa2ff,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-word}
+.num span{color:var(--muted);font-size:.85rem}
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.step b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-size:.9rem}
+.step h3{margin:10px 0 4px;font-size:1.05rem}
+.step p{color:var(--muted);font-size:.92rem}
+.note{margin-top:18px;color:var(--muted);font-size:.92rem;border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:84px;padding-bottom:24px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center}
+footer a{color:var(--muted)}
+footer a:hover{color:var(--text)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.7) rotate(-8deg)}to{opacity:1;transform:none}}
+@media (max-width:640px){.top .hide-sm{display:none}main{padding-top:100px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
 </head>
 <body>
-    <header class="topbar">
-        <a class="brand" href="<?= BASE_URL ?>/index.php" aria-label="Fahrstuhl Bot Startseite">
-            <span class="brand-mark">F</span>
-            <span>Fahrstuhl Bot</span>
-        </a>
-        <nav class="nav" aria-label="Hauptnavigation">
-            <a href="#features">Features</a>
-            <a href="#plugins">Highlights</a>
-            <a href="#dashboard">Dashboard</a>
-            <a href="<?= BASE_URL ?>/pages/stats.php">Statistiken</a>
-            <a href="<?= esc($inviteUrl) ?>" class="nav-invite">Bot hinzufügen</a>
-            <a href="<?= esc($authUrl) ?>" class="nav-cta">Login</a>
-        </nav>
-    </header>
+<canvas id="stars"></canvas>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
 
-    <main>
-        <section class="hero">
-            <div class="hero-copy">
-                <div class="eyebrow"><span class="pulse"></span> Der Fun-Bot der Eselbande</div>
-                <h1>Fahrstuhl Bot</h1>
-                <p class="hero-sub">Troll-Effekte wie Elevator und Ghost, eine eigene Shield-Wirtschaft und tägliche Rewards — alles bequem im Web-Dashboard einstellbar, ganz ohne Befehle auswendig zu lernen.</p>
-                <div class="hero-proof">
-                    <span class="proof-pill">Elevator & Ghost</span>
-                    <span class="proof-pill">Shields</span>
-                    <span class="proof-pill">Tägliche Rewards</span>
-                    <span class="proof-pill">Premium-Trolling</span>
-                </div>
-                <div class="hero-actions">
-                    <a class="btn btn-primary" href="<?= esc($authUrl) ?>">Mit Discord einloggen</a>
-                    <a class="btn btn-secondary" href="<?= esc($inviteUrl) ?>">Zum Server hinzufügen</a>
-                    <a class="btn btn-secondary" href="<?= esc($supportUrl) ?>">Support-Server</a>
-                </div>
-                <div class="hero-stats" aria-label="Live-Bot-Statistiken">
-                    <div class="stat"><strong><?= formatNum($servers) ?></strong><span>Server</span></div>
-                    <div class="stat"><strong><?= formatNum($users) ?></strong><span>Nutzer</span></div>
-                    <div class="stat"><strong>/<?= esc($topCommand) ?></strong><span>Top-Befehl</span></div>
-                </div>
-            </div>
-            <aside class="hero-console" aria-label="Live-Vorschau">
-                <div class="console-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-                <div class="console-body">
-                    <div class="console-line">elevator.trigger <span>ready</span></div>
-                    <div class="console-line">shield.economy <span>active</span></div>
-                    <div class="console-line">reward.claim <span>synced</span></div>
-                    <div class="console-line">commands.used <span><?= formatNum($commandsUsed) ?></span></div>
-                </div>
-            </aside>
-        </section>
+<div class="top">
+  <div class="crumb"><a href="/">txxle.de</a><span class="sep">/</span><span>Fahrstuhl</span></div>
+  <nav>
+    <a class="btn alt sm hide-sm" href="<?= BASE_URL ?>/pages/stats.php">Statistiken</a>
+    <a class="btn sm" href="<?= esc($authUrl) ?>">Login</a>
+    <button class="tool" id="thm" aria-label="Hell oder dunkel" title="Hell / Dunkel">🌙</button>
+  </nav>
+</div>
 
-        <section class="trust-strip" aria-label="Fahrstuhl Staerken">
-            <div class="trust-item"><b>Sofort startklar</b><span>Kein kompliziertes Setup — einfach einladen und loslegen.</span></div>
-            <div class="trust-item"><b>Für Trolle gemacht</b><span>Elevator, Ghost, Mirror & Co. sorgen für Chaos mit Stil.</span></div>
-            <div class="trust-item"><b>Eigene Wirtschaft</b><span>Shields verdienen, ausgeben und die Rangliste erklimmen.</span></div>
-            <div class="trust-item"><b>Alles live steuerbar</b><span>Cooldowns, Farben und Ziele direkt im Dashboard einstellen.</span></div>
-        </section>
+<main>
+<header class="hero">
+  <div class="logo" aria-hidden="true">🛗</div>
+  <div class="chips">
+    <span class="chip"><span class="dot"></span><span>Online auf <b><?= formatNum($servers) ?></b> Servern</span></span>
+    <span class="chip">Top-Befehl: <b>/<?= esc($topCommand) ?></b></span>
+  </div>
+  <h1><span>Fahrstuhl</span></h1>
+  <p class="sub">Der Discord-Bot für Chaos im Sprachkanal: Elevator, Ghost, Mirror und mehr, dazu Shields zum Schutz und ein Dashboard im Browser. Komplett kostenlos.</p>
+  <div class="cta">
+    <a class="btn" href="<?= esc($inviteUrl) ?>">Zum Server hinzufügen</a>
+    <a class="btn alt" href="<?= esc($authUrl) ?>">Mit Discord einloggen</a>
+  </div>
+</header>
 
-        <section class="band" id="features">
-            <div class="section-head">
-                <h2>Alles für ordentliches Chaos.</h2>
-                <p>Fahrstuhl dreht sich um eine Sache: deinen Server nie langweilig werden lassen — mit Troll-Effekten, einer eigenen Wirtschaft und Belohnungen fürs Dabeisein.</p>
-            </div>
-            <div class="feature-grid">
-                <article class="feature">
-                    <div><b>Troll-Effekte</b><p>Elevator, Ghost, Mirror, Mute und Deafen — einzeln oder als Preset kombiniert, direkt gegen ein Mitglied deiner Wahl.</p></div>
-                    <span class="feature-tag">Fun</span>
-                </article>
-                <article class="feature">
-                    <div><b>Shield-Wirtschaft</b><p>Shields verdienen, gegen andere einsetzen und in der Server-Rangliste aufsteigen.</p></div>
-                    <span class="feature-tag">Wirtschaft</span>
-                </article>
-                <article class="feature">
-                    <div><b>Rewards</b><p>Tägliche, Voice- und Promo-Claims bringen kontinuierlich neue Shields — einfach per Befehl abholen.</p></div>
-                    <span class="feature-tag">Belohnung</span>
-                </article>
-                <article class="feature">
-                    <div><b>Live-Dashboard</b><p>Server auswählen, Cooldowns und Ziele einstellen, Bot-Status im Blick — ganz ohne Befehls-Spam im Chat.</p></div>
-                    <span class="feature-tag">Kontrolle</span>
-                </article>
-            </div>
-        </section>
+<section class="grid">
+  <article class="card"><i>🚀</i><span class="tag">Klassiker</span><h3>Elevator</h3><p>Schickt jemanden zufällig durch die Sprachkanäle, gegen bis zu drei Leute gleichzeitig.</p></article>
+  <article class="card"><i>👻</i><span class="tag">Voice-Troll</span><h3>Ghost, Mute & Deafen</h3><p>Zeitgesteuerte Effekte, die bis zu zehn Minuten für Verwirrung sorgen.</p></article>
+  <article class="card"><i>🪞</i><span class="tag">Kombos</span><h3>Mirror & Presets</h3><p>Namen spiegeln oder mehrere Effekte als Preset auf einmal auslösen.</p></article>
+  <article class="card"><i>🛡️</i><span class="tag">Schutz</span><h3>Shields</h3><p>Mit <code>/claim</code> regelmäßig Shields holen und sich mit <code>/shield</code> vor Trolls schützen.</p></article>
+  <article class="card"><i>🎨</i><span class="tag">Anpassen</span><h3>Eigene Nachricht & Farbe</h3><p>Troll-Nachricht und Embed-Farbe selbst festlegen. Früher Premium, jetzt für alle.</p></article>
+  <article class="card"><i>🌐</i><span class="tag">Dashboard</span><h3>Alles im Browser</h3><p>Server auswählen, Module schalten und Statistiken ansehen, ohne Befehle im Chat.</p></article>
+</section>
 
-        <section class="band alt" id="plugins">
-            <div class="section-head">
-                <h2>Fahrstuhls Kern-Features.</h2>
-                <p>Wenige Systeme, dafür richtig ausgearbeitet — Fahrstuhl bleibt bewusst der Bot fürs Troll-Erlebnis, nicht der zehnte Allround-Bot.</p>
-            </div>
-            <div class="plugin-grid">
-                <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">E</span><span class="plugin-state">Klassiker</span></div>
-                    <h3>Elevator & Ghost</h3>
-                    <p>Die bekanntesten Troll-Effekte — ein Mitglied scheinbar in einen Fahrstuhl schicken oder unsichtbar mithören lassen.</p>
-                </article>
-                <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">M</span><span class="plugin-state">Vielseitig</span></div>
-                    <h3>Mirror, Mute & Deafen</h3>
-                    <p>Weitere Voice-Effekte für noch mehr Verwirrung im Sprachkanal.</p>
-                </article>
-                <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">P</span><span class="plugin-state">Schnell</span></div>
-                    <h3>Presets</h3>
-                    <p>Mehrere Effekte als eine gespeicherte Kombination auf Knopfdruck auslösen.</p>
-                </article>
-                <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">S</span><span class="plugin-state">Aktiv</span></div>
-                    <h3>Shields</h3>
-                    <p>Die Währung der Eselbande — verdienen, einsetzen, in der Rangliste aufsteigen.</p>
-                </article>
-                <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">R</span><span class="plugin-state">Täglich</span></div>
-                    <h3>Rewards</h3>
-                    <p>Daily-, Voice- und Promo-Claims sorgen für stetigen Nachschub an Shields.</p>
-                </article>
-                <article class="plugin-card">
-                    <div class="plugin-top"><span class="plugin-icon">F</span><span class="plugin-state">Premium</span></div>
-                    <h3>Fahrstuhl Premium</h3>
-                    <p>Schnellere Cooldowns, eigene Trollnachricht und -farbe sowie mehr mögliche Ziele.</p>
-                </article>
-            </div>
-        </section>
+<section class="block rv">
+  <h2>In Zahlen</h2>
+  <p class="lead">Live aus dem Bot, nichts davon ist geschätzt.</p>
+  <div class="nums">
+    <div class="num"><b><?= formatNum($servers) ?></b><span>Server</span></div>
+    <div class="num"><b><?= formatNum($users) ?></b><span>Nutzer erreicht</span></div>
+    <div class="num"><b><?= formatNum($commandsUsed) ?></b><span>Befehle ausgeführt</span></div>
+  </div>
+</section>
 
-        <section class="band" id="dashboard">
-            <div class="section-head">
-                <h2>Alles auf einen Blick steuern.</h2>
-                <p>Einloggen, deinen Server auswählen, Cooldowns und Ziele einstellen — den Rest übernimmt der Bot.</p>
-            </div>
-            <div class="workflow">
-                <div class="workflow-panel">
-                    <h3>Fun-Module</h3>
-                    <div class="rows">
-                        <div class="row"><span class="badge">Aktiv</span><strong>Troll-Effekte</strong><span>Elevator, Ghost & Co.</span></div>
-                        <div class="row"><span class="badge">Aktiv</span><strong>Shields</strong><span>Wirtschaft läuft</span></div>
-                        <div class="row"><span class="badge">Bereit</span><strong>Rewards</strong><span>Daily, Voice, Promo</span></div>
-                        <div class="row"><span class="badge">Premium</span><strong>Trollnachricht & -farbe</strong><span>Individualisierbar</span></div>
-                    </div>
-                </div>
-                <div class="workflow-panel">
-                    <h3>Betrieb</h3>
-                    <div class="rows">
-                        <div class="row"><span class="badge">Presets</span><strong>Effekt-Kombos</strong><span>Auf Knopfdruck</span></div>
-                        <div class="row"><span class="badge">Ziele</span><strong>Wer trollbar ist</strong><span>Frei einstellbar</span></div>
-                        <div class="row"><span class="badge">Cooldowns</span><strong>Premium schneller</strong><span>Konfigurierbar</span></div>
-                        <div class="row"><span class="badge">Health</span><strong>Bot-Status</strong><span>Live</span></div>
-                    </div>
-                </div>
-            </div>
-        </section>
+<section class="block rv">
+  <h2>In drei Schritten startklar</h2>
+  <p class="lead">Einladen, einloggen, loslegen.</p>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Bot hinzufügen</h3><p>Fahrstuhl mit den nötigen Rechten auf deinen Server einladen.</p></div>
+    <div class="step"><b>2</b><h3>Server wählen</h3><p>Mit Discord einloggen und den Server im Dashboard auswählen.</p></div>
+    <div class="step"><b>3</b><h3>Chaos starten</h3><p>Im Sprachkanal <code>/elevator @user</code> ausprobieren.</p></div>
+  </div>
+  <p class="note">Die Spaß-Befehle sind für Runden gedacht, in denen alle einverstanden sind. Wer nicht getrollt werden will, schützt sich mit einem Shield.</p>
+</section>
 
-        <section class="band alt">
-            <div class="section-head">
-                <h2>In wenigen Minuten startklar.</h2>
-                <p>Einladen, einloggen, loslegen — Fahrstuhl übernimmt den Rest.</p>
-            </div>
-            <div class="steps">
-                <article class="step"><span class="step-number">1</span><h3>Fahrstuhl hinzufügen</h3><p>Den Bot mit den nötigen Berechtigungen und Slash-Commands einladen.</p></article>
-                <article class="step"><span class="step-number">2</span><h3>Server auswählen</h3><p>Mit Discord einloggen und den Server einmal im Dashboard-Portal auswählen.</p></article>
-                <article class="step"><span class="step-number">3</span><h3>Loslegen</h3><p>Troll-Ziele festlegen, Cooldowns einstellen und die ersten Shields verdienen.</p></article>
-            </div>
-        </section>
+<footer>
+  <span>Fahrstuhl · ein Projekt von <a href="/">txxle.de</a></span>
+  <a href="<?= BASE_URL ?>/pages/privacy.php">Datenschutz</a>
+  <a href="<?= BASE_URL ?>/pages/terms.php">Nutzungsbedingungen</a>
+  <a href="<?= esc($supportUrl) ?>">Support-Server</a>
+</footer>
+</main>
 
-        <section class="band">
-            <div class="section-head">
-                <h2>Warum Server-Owner Fahrstuhl lieben.</h2>
-                <p>Kein Allround-Bot, der alles ein bisschen macht — sondern einer, der Troll-Erlebnis und Community-Wirtschaft richtig gut macht.</p>
-            </div>
-            <div class="compare">
-                <div class="compare-card">
-                    <h3>Für Admins</h3>
-                    <div class="check-list">
-                        <div><span class="check">✓</span><span>Ein Dashboard für alle Einstellungen und den Bot-Status.</span></div>
-                        <div><span class="check">✓</span><span>Serverauswahl bleibt über alle Seiten hinweg erhalten.</span></div>
-                        <div><span class="check">✓</span><span>Troll-Ziele und Cooldowns sofort einsehbar und anpassbar.</span></div>
-                    </div>
-                </div>
-                <div class="compare-card">
-                    <h3>Für die Community</h3>
-                    <div class="check-list">
-                        <div><span class="check">✓</span><span>Elevator, Ghost & Co. sorgen für Gesprächsstoff im Server.</span></div>
-                        <div><span class="check">✓</span><span>Shields und Rewards machen Aktivität spürbar wertvoll.</span></div>
-                        <div><span class="check">✓</span><span>Premium schaltet schnellere Cooldowns und mehr Individualisierung frei.</span></div>
-                    </div>
-                </div>
-            </div>
-        </section>
+<script>
+(function(){
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var root=document.documentElement,thm=document.getElementById('thm');
+function paint(){thm.textContent=root.dataset.theme==='light'?'☀️':'🌙';document.querySelector('meta[name=theme-color]').content=root.dataset.theme==='light'?'#f3f6fc':'#070a12';starColor=getComputedStyle(root).getPropertyValue('--star').trim()||starColor}
+var starColor='#cfe0ff';
+paint();
+thm.addEventListener('click',function(){root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('txxle-theme',root.dataset.theme)}catch(e){}paint()});
 
-        <section class="final-cta">
-            <div>
-                <h2>Bring Chaos in deinen Server.</h2>
-                <p>Mit Discord verbinden, deinen Server auswählen und Fahrstuhl zur Kommandozentrale für euren Trollspaß machen.</p>
-                <div class="hero-actions" style="justify-content:center;margin-bottom:0;">
-                    <a class="btn btn-primary" href="<?= esc($authUrl) ?>">Dashboard öffnen</a>
-                    <a class="btn btn-secondary" href="<?= BASE_URL ?>/pages/botinfo.php">Bot-Infos</a>
-                </div>
-            </div>
-        </section>
-    </main>
+document.querySelectorAll('.card').forEach(function(c){
+  c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
+});
 
-    <footer>
-        <span>Fahrstuhl Bot © 2026</span>
-        <span>
-            <a href="https://eselbande.com/privacy/">Datenschutz</a>
-            <a href="https://eselbande.com/terms/">Nutzungsbedingungen</a>
-            <a href="<?= BASE_URL ?>/pages/stats.php">Öffentliche Statistiken</a>
-        </span>
-    </footer>
+if('IntersectionObserver' in window&&!reduce){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+}else{document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')})}
+
+var cv=document.getElementById('stars'),ctx=cv.getContext('2d'),W,H,stars=[];
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);var n=Math.round(Math.min(220,W*H/7000));while(stars.length<n)stars.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2,r:Math.random()*1.3+.4,t:Math.random()*6.28});stars.length=n}
+addEventListener('resize',size);size();
+function frame(){
+  ctx.clearRect(0,0,W,H);
+  for(var i=0;i<stars.length;i++){var p=stars[i];p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;p.t+=.02;ctx.globalAlpha=.55+Math.sin(p.t)*.35;ctx.fillStyle=starColor;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}
+  ctx.globalAlpha=1;
+  if(!reduce&&!document.hidden)requestAnimationFrame(frame);
+}
+frame();
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!reduce)requestAnimationFrame(frame)});
+})();
+</script>
 </body>
 </html>

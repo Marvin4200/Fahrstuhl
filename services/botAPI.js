@@ -251,7 +251,7 @@ function normalizeDashboardBasePath() {
 }
 
 function buildDashboardPublicBaseUrl() {
-    const raw = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || 'https://eselbande.com/fahrstuhl').trim();
+    const raw = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || 'https://txxle.de/fahrstuhl').trim();
     const basePath = normalizeDashboardBasePath();
     try {
         const parsed = new URL(raw);
@@ -7545,29 +7545,10 @@ class BotAPIServer {
     }
 
     getOpsServiceTargets() {
-        const lavalinkDefaultHost = runningInDocker ? 'lavalink-docker' : '127.0.0.1';
-        const redisDefaultHost = runningInDocker ? 'redis' : '127.0.0.1';
-
-        const lavalink = parseHostPort(process.env.LAVALINK_HOST || `${lavalinkDefaultHost}:2333`, lavalinkDefaultHost, 2333);
-        const redisFromEnv = process.env.REDIS_URL ? parseHostPort(process.env.REDIS_URL, redisDefaultHost, 6379) : null;
-        const redisHost = process.env.OPS_REDIS_HOST || redisFromEnv?.host || redisDefaultHost;
-        const redisPort = Number(process.env.OPS_REDIS_PORT || redisFromEnv?.port || 6379) || 6379;
-
+        // Seit dem Umzug zu txxle.de nur noch die eigenen Dienste (Bot + Dashboard).
         return [
             { id: 'fahrstuhl', name: 'fahrstuhl', type: 'http', url: normalizeOpsHttpTarget('fahrstuhl', process.env.FAHRSTUHL_HEALTH_URL || OPS_HTTP_DEFAULTS.fahrstuhl), pm2Names: ['fahrstuhl'], deployKey: 'fahrstuhl' },
             { id: 'dashboard-php', name: 'dashboard-php', type: 'http', url: normalizeOpsHttpTarget('dashboard-php', process.env.DASHBOARD_PHP_HEALTH_URL || OPS_HTTP_DEFAULTS['dashboard-php']), pm2Names: ['dashboard-php'] },
-            { id: 'deploy-webhook', name: 'deploy-webhook', type: 'http', url: normalizeOpsHttpTarget('deploy-webhook', process.env.DEPLOY_WEBHOOK_HEALTH_URL || OPS_HTTP_DEFAULTS['deploy-webhook']), pm2Names: ['deploy-webhook'], deployKey: 'fahrstuhl' },
-            { id: 'eseltokens', name: 'eseltokens', type: 'http', url: normalizeOpsHttpTarget('eseltokens', process.env.ESELTOKENS_HEALTH_URL || OPS_HTTP_DEFAULTS.eseltokens), pm2Names: ['eseltokens'], deployKey: 'eseltokens' },
-            { id: 'eseltokens-webhook', name: 'eseltokens-webhook', type: 'http', url: normalizeOpsHttpTarget('eseltokens-webhook', process.env.ESELTOKENS_WEBHOOK_HEALTH_URL || OPS_HTTP_DEFAULTS['eseltokens-webhook']), pm2Names: ['eseltokens-webhook'], deployKey: 'eseltokens' },
-            { id: 'filehoster', name: 'filehoster', type: 'http', url: normalizeOpsHttpTarget('filehoster', process.env.FILEHOSTER_HEALTH_URL || OPS_HTTP_DEFAULTS.filehoster), pm2Names: ['filehoster'] },
-            { id: 'linkshortener', name: 'linkshortener', type: 'http', url: normalizeOpsHttpTarget('linkshortener', process.env.LINKSHORTENER_HEALTH_URL || OPS_HTTP_DEFAULTS.linkshortener), pm2Names: ['linkshortener'] },
-            { id: 'zitatboard', name: 'zitatboard', type: 'http', url: normalizeOpsHttpTarget('zitatboard', process.env.ZITATBOARD_HEALTH_URL || OPS_HTTP_DEFAULTS.zitatboard), pm2Names: ['zitatboard', 'zitat-board'] },
-            { id: 'statuspage', name: 'statuspage', type: 'http', url: normalizeOpsHttpTarget('statuspage', process.env.STATUSPAGE_HEALTH_URL || OPS_HTTP_DEFAULTS.statuspage), pm2Names: ['statuspage'] },
-            { id: 'team', name: 'team', type: 'http', url: normalizeOpsHttpTarget('team', process.env.TEAM_HEALTH_URL || OPS_HTTP_DEFAULTS.team), pm2Names: ['team'] },
-            { id: 'esel', name: 'esel', type: 'http', url: normalizeOpsHttpTarget('esel', process.env.ESEL_HEALTH_URL || OPS_HTTP_DEFAULTS.esel), pm2Names: ['esel'] },
-            { id: 'musikbot', name: 'musikbot', type: 'http', url: normalizeOpsHttpTarget('musikbot', process.env.ESELMUSIC_HEALTH_URL || OPS_HTTP_DEFAULTS.musikbot), pm2Names: ['musikbot'] },
-            { id: 'lavalink', name: 'lavalink', type: 'tcp', host: lavalink.host, port: lavalink.port, pm2Names: ['lavalink'] },
-            { id: 'redis', name: 'redis', type: 'tcp', host: redisHost, port: redisPort, pm2Names: ['redis'] },
         ];
     }
 
@@ -7648,7 +7629,7 @@ class BotAPIServer {
 
         for (const service of opsSnapshot.services) {
             if (service.status !== 'online') {
-                const criticalServices = new Set(['fahrstuhl', 'dashboard-php', 'deploy-webhook', 'eseltokens-webhook', 'redis', 'lavalink']);
+                const criticalServices = new Set(['fahrstuhl', 'dashboard-php']);
                 warnings.push({
                     severity: criticalServices.has(service.id) ? 'critical' : 'warn',
                     title: `${service.name} is down`,

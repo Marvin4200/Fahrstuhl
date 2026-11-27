@@ -121,7 +121,7 @@ function parseEnvBool(value, defaultValue = false) {
 }
 
 function buildDashboardSetupUrl(guildId) {
-    const baseUrl = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || "https://eselbande.com/fahrstuhl")
+    const baseUrl = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || "https://txxle.de/fahrstuhl")
         .trim()
         .replace(/\/+$/, "");
     return `${baseUrl}/pages/serverconfig.php?guildId=${encodeURIComponent(String(guildId || ""))}`;
@@ -1360,11 +1360,15 @@ client.once(Events.ClientReady, async () => {
     // First run shortly after startup so a restart can't skip a day's window,
     // then every 6h. Dedup makes the extra runs free, and it means a bot that
     // restarts often still delivers reminders on time.
-    const premiumReminderKickoff = setTimeout(runPremiumReminders, 120000); // 2 min
-    activeTimeouts.push(premiumReminderKickoff);
+    // Premium gibt es seit dem Umzug zu txxle.de nicht mehr -- Erinnerungen nur noch,
+    // wenn ausdruecklich per PREMIUM_REMINDERS_ENABLED=true eingeschaltet.
+    if (parseEnvBool(process.env.PREMIUM_REMINDERS_ENABLED, false)) {
+        const premiumReminderKickoff = setTimeout(runPremiumReminders, 120000); // 2 min
+        activeTimeouts.push(premiumReminderKickoff);
 
-    const premiumReminderInterval = setInterval(runPremiumReminders, 6 * 60 * 60 * 1000);
-    activeIntervals.push(premiumReminderInterval);
+        const premiumReminderInterval = setInterval(runPremiumReminders, 6 * 60 * 60 * 1000);
+        activeIntervals.push(premiumReminderInterval);
+    }
 
     // Housekeeping: reminder_log rows for long-past expiries serve no purpose.
     const reminderLogPrune = setInterval(async () => {
@@ -1705,20 +1709,20 @@ client.on("guildCreate", async (guild) => {
                     name: "🎮 What I Can Do",
                     value: "**Voice Effects:**\n" +
                         "• 🚀 **Elevator** - Randomly move users through voice channels for 30 seconds\n" +
-                        "• 👻 **Ghost** - Timed haunting: 1m Free, 5m Premium, 10m Pro\n" +
-                        "• 🔇 **Mute** - Timed random mute bursts by tier\n" +
+                        "• 👻 **Ghost** - Timed haunting for 10 minutes\n" +
+                        "• 🔇 **Mute** - Timed random mute bursts\n" +
                         "• 🪞 **Mirror** - Mirror a user's name for a timed duration\n" +
-                        "• 📞 **Deafen** - Timed random deafen bursts by tier\n" +
+                        "• 📞 **Deafen** - Timed random deafen bursts\n" +
                         "• 💥 **Presets** - Combine multiple effects at once\n" +
                         "• 🛡️ **Shields** - Protect yourself from being trolled!",
                     inline: false
                 },
                 {
                     name: "🛡️ SHIELD SYSTEM (Free Protection!)",
-                    value: `Join **Unique Bots** (\`/claim\`) to get **free shields every ${PRICING.formatDuration(PRICING.TIERS.free.shieldClaimCooldownMs)}**!\n` +
-                        `→ Use \`/shield\` to activate ${PRICING.formatDuration(PRICING.TIERS.free.shieldDurationMs)} immunity\n` +
+                    value: `Use \`/claim\` to get **free shields every ${PRICING.formatDuration(PRICING.TIERS.pro.shieldClaimCooldownMs)}**!\n` +
+                        `→ Use \`/shield\` to activate ${PRICING.formatDuration(PRICING.TIERS.pro.shieldDurationMs)} immunity\n` +
                         "→ Use `/checkshield` to see your status\n" +
-                        `→ **${PRICING.TIERS.basic.emoji} ${PRICING.TIERS.basic.label}/${PRICING.TIERS.pro.emoji} ${PRICING.TIERS.pro.label}: schneller nachladen, länger geschützt, +${PRICING.TIERS.basic.monthlyBonusShields}/+${PRICING.TIERS.pro.monthlyBonusShields} Bonus-Shields pro Monat**`,
+                        `→ **+${PRICING.TIERS.pro.monthlyBonusShields} Bonus-Shields pro Monat für alle**`,
                     inline: false
                 },
                 {

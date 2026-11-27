@@ -1,6 +1,11 @@
 /**
  * Premium Manager
- * Simple premium system (yes/no)
+ *
+ * Seit dem Umzug zu txxle.de gibt es kein Premium mehr: jeder Nutzer und jeder
+ * Server bekommt alle Funktionen (entspricht der frueheren Pro-Stufe). Die
+ * Schnittstelle bleibt gleich, damit die vielen Aufrufer unveraendert laufen.
+ * Die Premium-Datenbank wird weiterhin initialisiert, weil andere Tabellen
+ * (z.B. Event-/Reminder-Logs) darin liegen.
  */
 
 const PremiumDatabase = require('./premiumDatabase');
@@ -16,26 +21,17 @@ class PremiumManager {
     }
 
     // Check if user has premium
-    async isPremium(userId) {
-        return await this.db.isPremium(userId);
+    async isPremium(_userId) {
+        return true;
     }
 
     // Check if user has pro tier
-    async isPro(userId) {
-        return await this.db.isPro(userId);
+    async isPro(_userId) {
+        return true;
     }
 
     // Check if command is available for user
-    async isCommandAvailable(commandName, userId) {
-        // Pro-only commands
-        if (commandName === 'settrollmessage') {
-            return await this.isPro(userId);
-        }
-        // Basic-premium-only commands
-        if (commandName === 'notifysettings' || commandName === 'trollcolor') {
-            return await this.isPremium(userId);
-        }
-        // All other commands are free
+    async isCommandAvailable(_commandName, _userId) {
         return true;
     }
 
@@ -72,43 +68,9 @@ class PremiumManager {
 
     // ── Guild plans ──────────────────────────────────────────────────────────
 
-    /**
-     * Effective plan for a guild.
-     *
-     * Checks the guild's OWN plan first, then falls back to the owner's personal
-     * premium so every server that was entitled before this change stays
-     * entitled. `source` says which one applied, so the dashboard can show it.
-     */
+    /** Effective plan for a guild: seit der Abschaffung von Premium immer alles frei. */
     async getGuildTier(guildId, ownerId = null) {
-        const plan = await this.db.getGuildPlan(guildId);
-        if (plan) {
-            return {
-                tier: plan.tier === 'pro' ? 'pro' : 'basic',
-                hasPremium: true,
-                isPro: plan.tier === 'pro',
-                expiresAt: plan.expires_at,
-                source: 'guild',
-                purchasedBy: plan.purchased_by || null,
-            };
-        }
-
-        if (ownerId) {
-            const ownerPremium = await this.isPremium(ownerId);
-            if (ownerPremium) {
-                const ownerPro = await this.isPro(ownerId);
-                const info = await this.getUserInfo(ownerId);
-                return {
-                    tier: ownerPro ? 'pro' : 'basic',
-                    hasPremium: true,
-                    isPro: ownerPro,
-                    expiresAt: info ? info.expires_at : null,
-                    source: 'owner',
-                    purchasedBy: ownerId,
-                };
-            }
-        }
-
-        return { tier: 'free', hasPremium: false, isPro: false, expiresAt: null, source: 'none', purchasedBy: null };
+        return { tier: 'pro', hasPremium: true, isPro: true, expiresAt: null, source: 'free', purchasedBy: null };
     }
 
     async activateGuildPlan(guildId, daysValid = 30, tier = 'basic', purchasedBy = null, mode = 'extend') {

@@ -8,7 +8,7 @@ const { version: BOT_VERSION } = require("../package.json");
 const PRICING = require("../utils/pricing");
 
 function dashboardBaseUrl() {
-    const raw = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || "https://eselbande.com/fahrstuhl").trim();
+    const raw = String(process.env.DASHBOARD_PUBLIC_URL || process.env.DASHBOARD_URL || "https://txxle.de/fahrstuhl").trim();
     const rawBasePath = String(process.env.DASHBOARD_BASE_URL || "/fahrstuhl").trim();
     const normalizedBasePath = (() => {
         const trimmed = rawBasePath.replace(/^\/+|\/+$/g, "");
@@ -49,12 +49,12 @@ const commands = [
         )
         .addUserOption(option =>
             option.setName("user2")
-                .setDescription("[Premium] Second user (optional)")
+                .setDescription("Second user (optional)")
                 .setRequired(false)
         )
         .addUserOption(option =>
             option.setName("user3")
-                .setDescription("[Premium] Third user (optional)")
+                .setDescription("Third user (optional)")
                 .setRequired(false)
         ),
     new SlashCommandBuilder()
@@ -201,15 +201,12 @@ const commands = [
         .setDescription("Send a test setup reminder DM to yourself (owner-only)"),
     new SlashCommandBuilder()
         .setName("trollcolor")
-        .setDescription("🎨 Set a custom colour for your troll embeds (Premium)")
+        .setDescription("🎨 Set a custom colour for your troll embeds")
         .addStringOption(option =>
             option.setName("hex")
                 .setDescription("Hex colour, e.g. #ff0055 — leave empty to reset")
                 .setRequired(false)
         ),
-    new SlashCommandBuilder()
-        .setName("premium")
-        .setDescription("💎 Show your plan and what the paid tiers actually get you"),
     new SlashCommandBuilder()
         .setName("notifysettings")
         .setDescription("📬 Toggle troll notifications - Get DM when you're being trolled")
@@ -486,7 +483,7 @@ const commands = [
         ),
     new SlashCommandBuilder()
         .setName("settrollmessage")
-        .setDescription("💎 [Premium] Set a custom message shown when you start a troll")
+        .setDescription("✍️ Set a custom message shown when you start a troll")
         .addStringOption(option =>
             option.setName("message")
                 .setDescription("Your custom troll message (max 100 chars). Leave empty to reset.")
@@ -738,62 +735,7 @@ async function handleInteraction(interaction, dependencies) {
         const premiumManager = require('../utils/premiumManager');
         const isPremiumUser = await premiumManager.isPremium(interaction.user.id).catch(() => false);
         const isProUser = isPremiumUser ? await premiumManager.isPro(interaction.user.id).catch(() => false) : false;
-        const isCommandAvailable = await premiumManager.isCommandAvailable(
-            interaction.commandName,
-            interaction.user.id
-        );
-        if (!isCommandAvailable) {
-            const isProCommand = interaction.commandName === 'settrollmessage';
-            const upgradeEmbed = new EmbedBuilder()
-                .setColor(0xFFD700)
-                .setTitle(isProCommand ? '🔒 Pro Feature Required' : '🔒 Premium Feature Required')
-                .setDescription(isProCommand
-                    ? `\`/${interaction.commandName}\` requires **👑 Pro** access.\n${isPremiumUser ? "You have 💎 Basic — upgrade to 👑 Pro to unlock this!" : "You need at least 💎 Premium to use this bot's exclusive features."}`
-                    : `\`/${interaction.commandName}\` requires **💎 Premium** access.`
-                )
-                .addFields(
-                    {
-                        name: `${PRICING.TIERS.basic.emoji} ${PRICING.TIERS.basic.label}`,
-                        value: `${PRICING.TOKEN_PRICES.basic.toLocaleString('de-DE')} EselTokens\n`
-                             + `${PRICING.cooldownSavingPercent('basic')}% kürzere Cooldowns, Notifications, Badge`,
-                        inline: true,
-                    },
-                    {
-                        name: `${PRICING.TIERS.pro.emoji} ${PRICING.TIERS.pro.label}`,
-                        value: `${PRICING.TOKEN_PRICES.pro.toLocaleString('de-DE')} EselTokens\n`
-                             + `Alles aus Premium + Custom Messages, Bonus-Shields`,
-                        inline: true,
-                    }
-                )
-                .setFooter({ text: 'Kein Echtgeld-Kauf mehr — nur mit EselTokens freischaltbar. Tokens gibt es gratis durchs Spielen oder per Kauf auf eselbande.com/eseltokens.' });
-
-            return safeReply(interaction, {
-                embeds: [upgradeEmbed],
-                components: [
-                    {
-                        type: 1,
-                        components: [
-                            {
-                                type: 2,
-                                label: '🪙 Mit EselTokens freischalten',
-                                style: 5,
-                                url: PRICING.ESELTOKENS_PREMIUM_URL
-                            },
-                            {
-                                type: 2,
-                                label: '💬 Support Server',
-                                style: 5,
-                                url: PRICING.SUPPORT_INVITE
-                            }
-                        ]
-                    }
-                ],
-                flags: [MessageFlags.Ephemeral]
-            });
-        }
-
-    // Log usage to premium system
-    // await premiumManager.logUsage(interaction.guildId, interaction.commandName);
+        // Premium gibt es nicht mehr: isPremium/isPro sind immer true, alle Befehle frei.
 
         const cooldownCommands = new Set([
             "elevator",
@@ -1029,10 +971,10 @@ async function handleInteraction(interaction, dependencies) {
                     .setDescription('All the fun stuff! (Requires troll role)')
                     .addFields(
                         { name: '🚀 /elevator @user', value: 'Move user randomly for 30 seconds' },
-                        { name: '👻 /ghost @user', value: 'Timed haunting: 1m Free, 5m Premium, 10m Pro' },
-                        { name: '🔇 /mute @user', value: 'Timed mute chaos: 1m Free, 5m Premium, 10m Pro' },
-                        { name: '🪞 /mirror @user', value: 'Timed mirror: 1m Free, 5m Premium, 10m Pro' },
-                        { name: '📞 /deafen @user', value: 'Timed deafen: 1m Free, 5m Premium, 10m Pro' },
+                        { name: '👻 /ghost @user', value: 'Timed haunting (10 Minuten)' },
+                        { name: '🔇 /mute @user', value: 'Timed mute chaos (10 Minuten)' },
+                        { name: '🪞 /mirror @user', value: 'Timed mirror (10 Minuten)' },
+                        { name: '📞 /deafen @user', value: 'Timed deafen (10 Minuten)' },
                         { name: '💥 /preset full @user', value: 'Activate ALL trolls at once!' },
                         { name: '🎲 /preset random @user', value: 'Activate 2-3 random trolls' },
                         { name: '🛑 /presetstop @user', value: 'Stop ALL trolls immediately' },
@@ -1053,10 +995,7 @@ async function handleInteraction(interaction, dependencies) {
                         },
                         {
                             name: '🛡️ /shield',
-                            value: `⏱️ Schützt dich ${PRICING.formatDuration(PRICING.tierFor(isPremiumUser, isProUser).shieldDurationMs)}`
-                                 + `\n(${PRICING.TIERS.free.emoji} ${PRICING.formatDuration(PRICING.TIERS.free.shieldDurationMs)} · `
-                                 + `${PRICING.TIERS.basic.emoji} ${PRICING.formatDuration(PRICING.TIERS.basic.shieldDurationMs)} · `
-                                 + `${PRICING.TIERS.pro.emoji} ${PRICING.formatDuration(PRICING.TIERS.pro.shieldDurationMs)})`,
+                            value: `⏱️ Schützt dich ${PRICING.formatDuration(PRICING.tierFor(isPremiumUser, isProUser).shieldDurationMs)}`,
                         },
                         { name: '📊 /checkshield', value: '📈 Check your shield status & inventory' },
                         { name: '💡 How Shields Work', value: '✅ Aktives Shield = du kannst nicht getrollt werden\n✅ Mit Freunden teilbar\n✅ Lädt sich kostenlos wieder auf' }
@@ -1069,8 +1008,7 @@ async function handleInteraction(interaction, dependencies) {
                         { name: '🌐 /dashboard', value: 'Get dashboard and setup links' },
                         { name: '🔁 /synccommands', value: 'Owner-only slash command refresh' },
                         { name: '🔄 /help', value: 'You\'re reading it right now! 😄' },
-                        { name: '🌐 Dashboard', value: '[Fahrstuhl Dashboard öffnen](https://eselbande.com/fahrstuhl/) — Stats, Settings & Premium' },
-                        { name: '💎 Premium & Pro', value: '[Pläne & Features ansehen](https://eselbande.com/fahrstuhl/pages/premium-info.php)' },
+                        { name: '🌐 Dashboard', value: `[Fahrstuhl Dashboard öffnen](${dashboardBaseUrl()}/) — Stats & Settings` },
                         { name: '📎 Support Server', value: 'discord.gg/zfzDHKcWDx' }
                     )
             };
@@ -1098,7 +1036,7 @@ async function handleInteraction(interaction, dependencies) {
                     new ButtonBuilder()
                         .setLabel('🌐 Dashboard')
                         .setStyle(ButtonStyle.Link)
-                        .setURL('https://eselbande.com/fahrstuhl/')
+                        .setURL(`${dashboardBaseUrl()}/`)
                 );
 
             return safeReply(interaction, { 
@@ -1922,7 +1860,7 @@ async function handleInteraction(interaction, dependencies) {
 
                 const uptimeSeconds = Math.floor((client.uptime || 0) / 1000);
                 const uptimeText = `${Math.floor(uptimeSeconds / 86400)}d ${Math.floor((uptimeSeconds % 86400) / 3600)}h ${Math.floor((uptimeSeconds % 3600) / 60)}m`;
-                const dashboardUrl = process.env.DASHBOARD_PUBLIC_URL || "https://eselbande.com/fahrstuhl/";
+                const dashboardUrl = `${dashboardBaseUrl()}/`;
 
                 const summaryEmbed = new (require("discord.js").EmbedBuilder)()
                     .setColor(0x5865F2)
@@ -1978,9 +1916,7 @@ async function handleInteraction(interaction, dependencies) {
                 ? `🛡️ Active until <t:${Math.floor(stats.activeShieldExpiry / 1000)}:R>`
                 : "🛡️ Inactive";
 
-            const targetIsPremium = await premiumManager.isPremium(freshMember.id).catch(() => false);
-            const targetIsPro = targetIsPremium ? await premiumManager.isPro(freshMember.id).catch(() => false) : false;
-            const premiumBadge = targetIsPro ? " 👑" : targetIsPremium ? " 💎" : "";
+            const premiumBadge = "";
 
             const userEmbed = new (require("discord.js").EmbedBuilder)()
                 .setColor(0x5865F2)
@@ -2004,7 +1940,7 @@ async function handleInteraction(interaction, dependencies) {
             const embed = new EmbedBuilder()
                 .setColor(0x667eea)
                 .setTitle("🌐 Fahrstuhl Dashboard")
-                .setDescription("Dashboard öffnen, Server konfigurieren, Stats prüfen und Premium verwalten.")
+                .setDescription("Dashboard öffnen, Server konfigurieren und Stats prüfen.")
                 .addFields(
                     { name: "Dashboard", value: `[Öffnen](${dashboardUrl})`, inline: true },
                     { name: "Server Setup", value: `[Portal](${serverUrl})`, inline: true },
@@ -3015,91 +2951,6 @@ async function handleInteraction(interaction, dependencies) {
             return safeReply(interaction, { embeds: [okEmbed], flags: [MessageFlags.Ephemeral] });
         }
 
-        if (interaction.commandName === "premium") {
-            const tier = PRICING.tierFor(isPremiumUser, isProUser);
-            const next = PRICING.nextTierFor(isPremiumUser, isProUser);
-            const premiumManager = require("../utils/premiumManager");
-            const info = await premiumManager.getUserInfo(interaction.user.id).catch(() => null);
-
-            const embed = new EmbedBuilder()
-                .setColor(isProUser ? 0xFFD700 : isPremiumUser ? 0x4CAF50 : 0x5865F2)
-                .setTitle(`${tier.emoji} Dein Plan: ${tier.label}`);
-
-            if (info && info.expires_at && isPremiumUser) {
-                const expiresTs = Math.floor(new Date(info.expires_at).getTime() / 1000);
-                embed.setDescription(`Läuft noch bis <t:${expiresTs}:D> (<t:${expiresTs}:R>).`);
-            } else {
-                embed.setDescription("Du nutzt gerade den kostenlosen Plan.");
-            }
-
-            // What you have right now — concrete numbers, not adjectives.
-            embed.addFields({
-                name: "Was du aktuell hast",
-                value: [
-                    `⏱️ Command-Cooldown: **${PRICING.formatDuration(tier.cooldownMs)}**`,
-                    `🎢 Troll-Dauer: **${PRICING.formatDuration(tier.trollDurationMs)}**`,
-                    `🛡️ Shield alle **${PRICING.formatDuration(tier.shieldClaimCooldownMs)}**, schützt **${PRICING.formatDuration(tier.shieldDurationMs)}**`,
-                    `📈 XP-Boost: **${tier.xpMultiplier}×**`,
-                    tier.monthlyBonusShields > 0 ? `🎁 Monatsbonus: **+${tier.monthlyBonusShields} Shields**` : null,
-                ].filter(Boolean).join("\n"),
-                inline: false,
-            });
-
-            if (next) {
-                // Frame the upgrade as the delta, so the value is arithmetic
-                // rather than marketing copy.
-                const shieldFactor = (next.shieldDurationMs / tier.shieldDurationMs).toFixed(1).replace(".", ",");
-                const perks = [
-                    `⏱️ Cooldown **${PRICING.formatDuration(tier.cooldownMs)} → ${PRICING.formatDuration(next.cooldownMs)}**`,
-                    `🎢 Troll-Dauer **${PRICING.formatDuration(tier.trollDurationMs)} → ${PRICING.formatDuration(next.trollDurationMs)}**`,
-                    `🛡️ Shield alle **${PRICING.formatDuration(next.shieldClaimCooldownMs)}** statt **${PRICING.formatDuration(tier.shieldClaimCooldownMs)}**`,
-                    `🛡️ Ein Shield schützt **${shieldFactor}× so lange** (${PRICING.formatDuration(next.shieldDurationMs)})`,
-                    `📈 XP-Boost **${tier.xpMultiplier}× → ${next.xpMultiplier}×**`,
-                    next.monthlyBonusShields > tier.monthlyBonusShields
-                        ? `🎁 **+${next.monthlyBonusShields} Bonus-Shields** jeden Monat`
-                        : null,
-                    next.claimRequiresDevServer === false && tier.claimRequiresDevServer
-                        ? `✅ **/claim ohne** Pflicht-Mitgliedschaft im Support-Server`
-                        : null,
-                    next.customEmbedColor && !tier.customEmbedColor ? `🎨 Eigene Farbe für deine Troll-Embeds` : null,
-                    next.notifySettings && !tier.notifySettings ? `🔔 \`/notifysettings\` — DM wenn du getrollt wirst` : null,
-                    next.customTrollMessage && !tier.customTrollMessage ? `✍️ Eigene Troll-Nachricht auf allen Commands` : null,
-                    next.maxElevatorTargets > tier.maxElevatorTargets
-                        ? `🎯 Elevator gegen bis zu **${next.maxElevatorTargets} User** gleichzeitig`
-                        : null,
-                ].filter(Boolean);
-
-                embed.addFields({
-                    name: `${next.emoji} Was ${next.label} dir zusätzlich bringt`,
-                    value: perks.join("\n"),
-                    inline: false,
-                });
-
-                embed.addFields({
-                    name: "Preis",
-                    value: `**${PRICING.formatPrice(next.priceMonthly)}/Monat** — kein Abo, läuft einfach aus.\n`
-                         + `Oder **${PRICING.formatPrice(next.priceLifetime)} einmalig** für dauerhaft.`,
-                    inline: false,
-                });
-            } else {
-                embed.addFields({
-                    name: "👑 Maximaler Plan",
-                    value: "Du hast bereits alles freigeschaltet. Danke für den Support!",
-                    inline: false,
-                });
-            }
-
-            const components = next ? [{
-                type: 1,
-                components: [
-                    { type: 2, label: `${next.emoji} ${next.label} holen`, style: 5, url: PRICING.PRICING_PAGE_URL },
-                    { type: 2, label: "💬 Support", style: 5, url: PRICING.SUPPORT_INVITE },
-                ],
-            }] : [];
-
-            return safeReply(interaction, { embeds: [embed], components, flags: [MessageFlags.Ephemeral] });
-        }
-
         if (interaction.commandName === "notifysettings") {
             const userId = interaction.user?.id;
             
@@ -3128,7 +2979,7 @@ async function handleInteraction(interaction, dependencies) {
                     value: enabled ? `${EMOJIS.ACTIVE} Notifications ON` : `${EMOJIS.INACTIVE} Notifications OFF`,
                     inline: true
                 })
-                .setFooter({ text: "Premium Feature • Privacy-first: DM notifications are opt-in only" })
+                .setFooter({ text: "Privacy-first: DM notifications are opt-in only" })
                 .setTimestamp();
 
             return safeReply(interaction, { embeds: [settingsEmbed], flags: [MessageFlags.Ephemeral] });
@@ -3257,7 +3108,7 @@ async function handleInteraction(interaction, dependencies) {
                 .addFields(
                     { name: "🚀 Invite Link", value: `[Click here to invite the bot](${inviteUrl})`, inline: false },
                     { name: "⭐ Vote on top.gg", value: `[Vote & leave a review](${topggUrl})`, inline: false },
-                    { name: "🌐 Dashboard", value: "[Fahrstuhl Dashboard öffnen](https://eselbande.com/fahrstuhl/) — Stats, Settings & Premium", inline: false },
+                    { name: "🌐 Dashboard", value: `[Fahrstuhl Dashboard öffnen](${dashboardBaseUrl()}/) — Stats & Settings`, inline: false },
                     { name: "💬 Support Server", value: "[Join for help & updates](https://discord.gg/zfzDHKcWDx)", inline: false }
                 )
                 .setFooter({ text: "Thanks for supporting Fahrstuhl Bot! 🎉" });
@@ -3594,7 +3445,7 @@ async function handleQuoteContextMenu(interaction, safeReply) {
 
         if (res.status === 201) {
             await interaction.editReply({
-                content: `✅ Zitat eingereicht — jetzt auf <https://quotes.eselbande.com/> zu finden.`
+                content: process.env.ZITAT_PUBLIC_URL ? `✅ Zitat eingereicht — jetzt auf <${process.env.ZITAT_PUBLIC_URL}> zu finden.` : "✅ Zitat eingereicht."
             });
         } else if (res.ok && data.duplicate) {
             await interaction.editReply({ content: "Dieses Zitat hast du schon eingereicht." });
@@ -3630,12 +3481,16 @@ commands.push(
 // Nachrichten-Kontextmenue: Rechtsklick auf eine Nachricht -> ans Zitat-Board.
 // Das Board lag leer, weil Einreichen bisher hiess: Website oeffnen, anmelden,
 // Zitat abtippen. Zitate entstehen aber hier, im Gespraech.
-commands.push(
-    new ContextMenuCommandBuilder()
-        .setName("Als Zitat einreichen")
-        .setType(ApplicationCommandType.Message)
-        .toJSON()
-);
+// Nur registrieren, wenn ein Zitat-Board angebunden ist (seit dem Umzug zu txxle.de
+// standardmaessig nicht mehr).
+if (process.env.ZITAT_BOT_TOKEN && process.env.ZITAT_API_URL) {
+    commands.push(
+        new ContextMenuCommandBuilder()
+            .setName("Als Zitat einreichen")
+            .setType(ApplicationCommandType.Message)
+            .toJSON()
+    );
+}
 
 module.exports = {
     commands,

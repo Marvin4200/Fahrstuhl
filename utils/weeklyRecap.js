@@ -6,10 +6,13 @@
  * ganze Rückblick scheitert. Lieber ein unvollständiger Post als gar keiner.
  */
 
-const MUSIC_API = process.env.ESELMUSIC_API_URL || "http://musikbot-docker:3020";
-const QUOTES_API = process.env.ZITAT_API_URL || "http://zitatboard:3013";
+// Beide Quellen sind optional. Seit dem Umzug zu txxle.de ist standardmaessig keine
+// angebunden; dann bleibt der Rueckblick leer und wird nicht gepostet.
+const MUSIC_API = process.env.ESELMUSIC_API_URL || "";
+const QUOTES_API = process.env.ZITAT_API_URL || "";
 
 async function getJson(url, timeoutMs = 6000) {
+    if (!url || url.startsWith("/")) return null;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -101,7 +104,7 @@ async function buildRecapEmbed(days = 7) {
             ? undefined
             : "In diesem Zeitraum ist nichts zusammengekommen. Kommt Zeit, kommen Zahlen.",
         fields,
-        footer: { text: "eselbande.com" },
+        footer: { text: "txxle.de" },
         timestamp: new Date().toISOString(),
     };
 

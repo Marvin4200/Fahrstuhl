@@ -146,17 +146,12 @@ $adminGroups = [
       'items' => [
         ['page' => 'guilds', 'icon' => '🏰', 'label' => 'Server', 'description' => 'Alle Guilds', 'aliases' => ['guild-detail']],
         ['page' => 'members-hub', 'icon' => '👥', 'label' => 'Mitglieder', 'description' => 'Profile und Stats', 'aliases' => ['users', 'user-detail', 'voice-time']],
-        // Moderation/Tickets/Server-Backup sind zu EselModerator umgezogen -- siehe Kommentar bei
-        // $userGroups weiter unten. Die Seiten bleiben fuer alte Bookmarks/Support-Zwecke
-        // erreichbar, nur nicht mehr als eigene Nav-Eintraege.
-        ['page' => 'moderation-hub', 'icon' => '🤖', 'label' => 'Zu EselModerator umgezogen', 'description' => 'Moderation, Tickets, Server-Backup', 'aliases' => ['moderation', 'automod', 'logging', 'blacklist', 'audit', 'tickets', 'server-backup']],
       ],
     ],
     [
-      'title' => 'Premium',
-      'description' => 'Plans, revenue and rewards',
+      'title' => 'Rewards',
+      'description' => 'Votes, shields and rewards',
       'items' => [
-        ['page' => 'premium-hub', 'icon' => '💎', 'label' => 'Premium', 'description' => 'Pläne, Revenue, Promos und Health', 'aliases' => ['premium', 'monetization', 'monetization-health', 'guild-premium', 'redeem', 'premium-info']],
         ['page' => 'rewards-hub', 'icon' => '🎁', 'label' => 'Rewards', 'description' => 'Votes, Shields und Rewards'],
       ],
     ],
@@ -176,7 +171,6 @@ $adminGroups = [
         ['page' => 'tools', 'icon' => '🧰', 'label' => 'Tools', 'description' => 'Utilities'],
         ['page' => 'fun-hub', 'icon' => '🎭', 'label' => 'Fun', 'description' => 'Fun-Tools und Troll-Befehle', 'aliases' => ['voicetroll']],
         ['page' => 'botinfo', 'icon' => '🤖', 'label' => 'Bot Info', 'description' => 'Commands und Fähigkeiten', 'aliases' => ['commands']],
-        ['page' => 'eselmusic', 'icon' => '🎵', 'label' => 'EselMusic', 'description' => 'Musikbot Status & Guilds', 'href' => BASE_URL . '/eselmusic'],
       ],
     ],
   ];
@@ -193,25 +187,10 @@ $userGroups = [
       ],
     ],
     [
-      // Welcome/Leveling/Reaction-Roles/Social/Freegames/Temp-Voice/Moderation/Tickets sind ALLE
-      // zu EselModerator umgezogen (siehe includes/eselmoderator-notice.php) -- Fahrstuhl reagiert
-      // darauf nicht mehr. Die Seiten existieren technisch weiter (direkte Links/Bookmarks landen
-      // dort noch und zeigen den Umzugs-Hinweis), sind aber bewusst NICHT mehr einzeln in der
-      // Navigation aufgefuehrt, um keine tote Funktionsflaeche vorzugaukeln. Ein Klick hier fuehrt
-      // direkt zum Umzugs-Hinweis auf der Moderation-Hub-Seite.
-      'title' => 'Moderation & Community',
-      'description' => 'Umgezogen zu EselModerator',
-      'items' => [
-        ['page' => 'moderation-hub', 'icon' => '🤖', 'label' => 'Zu EselModerator umgezogen', 'description' => 'Moderation, Tickets, Welcome, Leveling, Reaction Roles, Social, Temp Voice', 'aliases' => ['moderation', 'automod', 'logging', 'tickets', 'welcome', 'leveling', 'reaction-roles', 'social', 'freegames', 'temp-voice']],
-      ],
-    ],
-    [
-      'title' => 'Server & Premium',
-      'description' => 'Stats, plans and profile tools',
+      'title' => 'Server',
+      'description' => 'Stats and bot info',
       'items' => [
         ['page' => 'stats', 'icon' => '📊', 'label' => 'Server Stats', 'description' => 'Analytics und Aktivität', 'aliases' => ['activity']],
-        ['page' => 'server-plans', 'icon' => '🗂️', 'label' => 'Server Plans', 'description' => 'Limits und Stufen'],
-        ['page' => 'premium-info', 'icon' => '💎', 'label' => 'Premium', 'description' => 'Deine Vorteile', 'aliases' => ['redeem']],
         ['page' => 'botinfo', 'icon' => '🤖', 'label' => 'Bot Info', 'description' => 'Commands und Support'],
       ],
     ],

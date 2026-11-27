@@ -110,11 +110,11 @@ $githubUrl  = 'https://github.com/Marvin4200/Fahrstuhl';
         <div style="display:flex; flex-direction:column; gap:10px;">
             <div>
                 <div style="color:#aaa; font-size:0.8em; margin-bottom:var(--sp-1);">🔒 Privacy Policy</div>
-                <a href="https://eselbande.com/privacy/" style="color:#5865F2; font-size:0.9em;">eselbande.com/privacy/</a>
+                <a href="<?= BASE_URL ?>/pages/privacy.php" style="color:#5865F2; font-size:0.9em;">Datenschutz</a>
             </div>
             <div>
                 <div style="color:#aaa; font-size:0.8em; margin-bottom:var(--sp-1);">📜 Terms of Service</div>
-                <a href="https://eselbande.com/terms/" style="color:#5865F2; font-size:0.9em;">eselbande.com/terms/</a>
+                <a href="<?= BASE_URL ?>/pages/terms.php" style="color:#5865F2; font-size:0.9em;">Nutzungsbedingungen</a>
             </div>
             <div>
                 <div style="color:#aaa; font-size:0.8em; margin-bottom:var(--sp-1);">➕ Invite Link</div>
@@ -137,21 +137,21 @@ $githubUrl  = 'https://github.com/Marvin4200/Fahrstuhl';
         <?php
         $cmds = [
             ['🚀', 'elevator', '@user', 'Randomly move user through voice channels for 30s', '🎭 Troll'],
-            ['👻', 'ghost', '@user', 'Timed haunting: 1m Free, 5m Premium, 10m Pro', '🎭 Troll'],
-            ['🔇', 'mute', '@user', 'Timed mute bursts: 1m Free, 5m Premium, 10m Pro', '🎭 Troll'],
-            ['🪞', 'mirror', '@user', 'Timed mirror: 1m Free, 5m Premium, 10m Pro', '🎭 Troll'],
-            ['📞', 'deafen', '@user', 'Timed deafen bursts: 1m Free, 5m Premium, 10m Pro', '🎭 Troll'],
+            ['👻', 'ghost', '@user', 'Timed haunting (10 min)', '🎭 Troll'],
+            ['🔇', 'mute', '@user', 'Timed mute bursts (10 min)', '🎭 Troll'],
+            ['🪞', 'mirror', '@user', 'Timed mirror (10 min)', '🎭 Troll'],
+            ['📞', 'deafen', '@user', 'Timed deafen bursts (10 min)', '🎭 Troll'],
             ['💥', 'preset', '@user', 'Activate random combination of troll effects', '🎭 Troll'],
             ['🛑', 'presetstop', '@user', 'Stop ALL active trolls on a user immediately', '🎭 Troll'],
-            ['🛡️', 'shield', '', 'Troll-Immunität aktivieren (' . pricingDuration(pricingTier('free')['shieldDurationMs']) . ', mit Premium länger)', '🛡️ Shield'],
-            ['🎁', 'claim', '', 'Kostenlose Shields holen (alle ' . pricingDuration(pricingTier('free')['shieldClaimCooldownMs']) . ')', '🛡️ Shield'],
+            ['🛡️', 'shield', '', 'Troll-Immunität aktivieren (' . pricingDuration(pricingTier('pro')['shieldDurationMs']) . ')', '🛡️ Shield'],
+            ['🎁', 'claim', '', 'Kostenlose Shields holen (alle ' . pricingDuration(pricingTier('pro')['shieldClaimCooldownMs']) . ')', '🛡️ Shield'],
             ['🔍', 'checkshield', '@user?', 'Check shield status', '🛡️ Shield'],
             ['⚙️', 'settrollrole', '@role', 'Set which role can use troll commands (admin)', '⚙️ Admin'],
             ['⚙️', 'setrole', '@role', 'Set auto-move role (admin)', '⚙️ Admin'],
             ['🛑', 'globalstop', '', 'Emergency stop all trolls (admin)', '⚙️ Admin'],
             ['📊', 'status', '@user?', 'Show active trolls and shield status', '📊 Info'],
             ['❓', 'help', '', 'Show command list', '📊 Info'],
-            ['🔔', 'notifysettings', '', 'Toggle DM notifications (premium)', '💎 Premium'],
+            ['🔔', 'notifysettings', '', 'Toggle DM notifications', '📊 Info'],
         ];
         $catColors = ['🎭 Troll'=>'#5865F2','🛡️ Shield'=>'#57F287','⚙️ Admin'=>'#FEE75C','📊 Info'=>'#00AFF4','💎 Premium'=>'#FFD700'];
         foreach ($cmds as [$emoji, $name, $args, $desc, $cat]):

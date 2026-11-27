@@ -10,7 +10,6 @@ $styleVersion = file_exists($stylePath) ? filemtime($stylePath) : time();
     <title><?php echo isset($page_title) ? esc($page_title) : 'Dashboard'; ?> - Fahrstuhl</title>
     <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/assets/img/favicon.svg">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= $styleVersion ?>">
-    <script defer src="https://analytics.eselbande.com/script.js" data-website-id="eb86c33f-e300-4ef9-8bdd-08dfa3119826"></script>
 </head>
 <body class="app">
     <?php
@@ -19,7 +18,7 @@ $styleVersion = file_exists($stylePath) ? filemtime($stylePath) : time();
     // Sticky upgrade banner — shown when a guild context is active and tier is free
     $_headerGuildId  = isset($guildId)  ? (string)$guildId  : $selectedGuildIdForBell;
     $_headerGuildTier = isset($guildTier) ? (string)$guildTier : 'free';
-    $_showUpgradeBanner = $_headerGuildId !== '' && $_headerGuildTier === 'free';
+    $_showUpgradeBanner = false; // Premium gibt es nicht mehr
     ?>
     <?php if ($_showUpgradeBanner): ?>
     <div class="sticky-upgrade-bar" id="stickyUpgradeBar">
@@ -49,7 +48,7 @@ $styleVersion = file_exists($stylePath) ? filemtime($stylePath) : time();
         <div class="brand">
             <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Navigation öffnen" aria-expanded="false" aria-controls="dashboardSidebar">&#9776;</button>
             <a href="<?= BASE_URL ?>/index.php" class="brand-link">
-                    <span class="brand-mark">E</span>
+                    <span class="brand-mark">F</span>
                     <span class="brand-copy">
                         <strong>Fahrstuhl</strong>
                         <small>Server Dashboard</small>

@@ -141,7 +141,7 @@ function createOpsAlertManager({ logToMaster, getSummary }) {
                         { name: 'Reason', value: reason, inline: true },
                         { name: 'Triggers', value: triggerTypes.length ? triggerTypes.join(', ') : 'generic', inline: false },
                     ],
-                    footer: { text: 'Eselbande Ops Alerts' },
+                    footer: { text: 'Fahrstuhl Ops Alerts' },
                     timestamp: new Date().toISOString(),
                 });
             }

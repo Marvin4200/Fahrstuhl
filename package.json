@@ -9,10 +9,6 @@
   "scripts": {
     "start": "node index.js",
     "check": "node --check index.js",
-    "backup:all": "node scripts/backup-all.js",
-    "backup:status": "node scripts/backup-all.js --status",
-    "backup:worker": "node scripts/backup-worker.js",
-    "backup:restore-test": "node scripts/restore-test.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "ship": "git push origin main && ssh eselbande-prod \"cd /opt/fahrstuhl && git pull --ff-only && docker compose up -d --build && docker compose ps\""
   },

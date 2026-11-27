@@ -6,7 +6,7 @@
  * a hunt through embeds and PHP pages.
  *
  * The PHP dashboard mirrors these values in
- * dashboard/public/includes/pricing.php — keep the two in sync when editing.
+ * Seit dem Wegfall von Premium gilt fuer alle die Pro-Stufe (siehe premiumManager.js).
  */
 
 const num = (envKey, fallback) => {

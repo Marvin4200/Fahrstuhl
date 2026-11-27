@@ -51,7 +51,7 @@ function validateWebhookUrl(rawUrl) {
 
 class WebhooksManager {
     constructor() {
-        this.webhooksFile = path.join(__dirname, '../dashboard/data/webhooks.json');
+        this.webhooksFile = path.join(__dirname, '../data/webhooks.json');
         this.webhooks = [];
         this.loadWebhooks();
     }

@@ -8,7 +8,7 @@ const path = require('path');
 
 class FlagsManager {
     constructor() {
-        this.flagsFile = path.join(__dirname, '../dashboard/data/flags.json');
+        this.flagsFile = path.join(__dirname, '../data/flags.json');
         this.flags = [];
         this.loadFlags();
     }

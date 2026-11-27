@@ -8,7 +8,7 @@ const path = require('path');
 
 class BotSettingsManager {
     constructor() {
-        this.settingsFile = path.join(__dirname, '../dashboard/data/botSettings.json');
+        this.settingsFile = path.join(__dirname, '../data/botSettings.json');
         this.settings = this.loadSettings();
     }
 

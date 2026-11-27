@@ -8,7 +8,7 @@ const path = require('path');
 
 class BlacklistManager {
     constructor() {
-        this.blacklistFile = path.join(__dirname, '../dashboard/data/blacklist.json');
+        this.blacklistFile = path.join(__dirname, '../data/blacklist.json');
         this.blacklist = [];
         this.loadBlacklist();
     }

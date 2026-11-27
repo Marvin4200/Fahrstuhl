@@ -107,7 +107,7 @@ const TIERS = {
 
 const CURRENCY = process.env.PRICING_CURRENCY || 'EUR';
 
-const SUPPORT_INVITE = process.env.SUPPORT_INVITE_URL || 'https://discord.gg/zfzDHKcWDx';
+const SUPPORT_INVITE = process.env.SUPPORT_INVITE_URL || 'https://discord.gg/FmsQuagxGF';
 const PRICING_PAGE_URL = process.env.PRICING_PAGE_URL || 'https://eselbande.com/fahrstuhl/pages/premium-info.php';
 
 // Premium ist seit dem EselTokens-Umbau nur noch mit Tokens kaufbar, kein Direkt-EUR-Kauf

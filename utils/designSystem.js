@@ -35,7 +35,7 @@ const FOOTERS = {
     TROLL: 'Enjoy the chaos! 😈',
     SHIELD: 'Get shields on Unique Bots!',
     CONFIG: 'Admin-only action',
-    HELP: 'Need more info? Join discord.gg/zfzDHKcWDx'
+    HELP: 'Need more info? Join discord.gg/FmsQuagxGF'
 };
 
 /**

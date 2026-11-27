@@ -78,7 +78,7 @@ services:
       DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET}
       DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-https://txxle.de/bonk/callback.php}
       SESSION_SECRET: ${SESSION_SECRET}
-      SUPPORT_INVITE_URL: ${SUPPORT_INVITE_URL:-https://discord.gg/zfzDHKcWDx}
+      SUPPORT_INVITE_URL: ${SUPPORT_INVITE_URL:-https://discord.gg/FmsQuagxGF}
     ports:
       - "127.0.0.1:3181:3000"
     healthcheck:

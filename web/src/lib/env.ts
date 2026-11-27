@@ -13,7 +13,7 @@ export const env = {
   clientSecret: process.env.DISCORD_CLIENT_SECRET ?? '',
   redirectUri: process.env.DISCORD_REDIRECT_URI ?? 'https://txxle.de/bonk/callback.php',
   sessionSecret: process.env.SESSION_SECRET ?? '',
-  supportUrl: process.env.SUPPORT_INVITE_URL ?? 'https://discord.gg/zfzDHKcWDx',
+  supportUrl: process.env.SUPPORT_INVITE_URL ?? 'https://discord.gg/FmsQuagxGF',
   secureCookies: (process.env.PUBLIC_URL ?? process.env.DASHBOARD_PUBLIC_URL ?? 'https://').startsWith('https://'),
 };
 

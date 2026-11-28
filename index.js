@@ -1641,6 +1641,25 @@ client.on("guildCreate", async (guild) => {
     syncSlashCommands({ reason: `guildCreate:${guild.id}`, guildIds: [guild.id], force: true })
         .catch(error => console.warn(`⚠️ Failed to sync commands for new guild ${guild.id}: ${error.message}`));
 
+    // Einmaliger Hinweis im Systemkanal (nur wenn der Bot dort schreiben darf): /news und Support-Server.
+    try {
+        const sysChannel = guild.systemChannel;
+        const canPost = sysChannel?.permissionsFor(guild.members.me)?.has([PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.EmbedLinks]);
+        if (canPost) {
+            const L = makeL(langOf(guild.preferredLocale));
+            await sysChannel.send({
+                embeds: [new EmbedBuilder()
+                    .setColor(0x5865f2)
+                    .setTitle("Bonk")
+                    .setDescription(L(
+                        `Danke fürs Einladen! Mit \`/help\` siehst du alle Befehle. Mit \`/news\` bekommst du Neuigkeiten zu Bonk in einen Kanal. Hilfe und Ideen: ${PRICING.SUPPORT_INVITE}`,
+                        `Thanks for adding me! \`/help\` shows all commands. \`/news\` sends Bonk news into a channel. Help and ideas: ${PRICING.SUPPORT_INVITE}`))],
+            });
+        }
+    } catch (error) {
+        console.warn(`Hinweis im Systemkanal fehlgeschlagen fuer ${guild.id}: ${error.message}`);
+    }
+
     // Send a setup reminder DM only when the guild has no meaningful setup yet.
     try {
         const config = getGuildConfig(guild.id);

@@ -33,6 +33,10 @@ function buildHelpEmbeds(lang, { config = {}, dashboardUrl, supportUrl } = {}) {
                         "🚀 Members with this role get auto-moved in voice\n*(troll role required)*"),
                 },
                 {
+                    name: "📰 /news",
+                    value: L("Neuigkeiten zu Bonk in einem Kanal deines Servers\n*(nur Admins, optional)*", "Bonk news in a channel of your server\n*(admin-only, optional)*"),
+                },
+                {
                     name: L("📋 Aktuelle Einrichtung", "📋 Current setup"),
                     value: L(`**Troll-Rolle:** ${trollRoleDisplay}\n**Auto-Move-Rolle:** ${roleDisplay}`,
                         `**Troll role:** ${trollRoleDisplay}\n**Auto-move role:** ${roleDisplay}`),

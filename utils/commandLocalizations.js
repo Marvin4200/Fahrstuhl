@@ -33,6 +33,10 @@ const L10N = {
         d: ["🔐 Set the troll role – only members with it can use troll commands", "🔐 Troll-Rolle setzen – nur Mitglieder damit dürfen trollen"],
         o: { role: ["The role", "Die Rolle"] },
     },
+    news: {
+        d: ["📰 Get Bonk news in a channel of your server", "📰 Bonk-Neuigkeiten in einem Kanal deines Servers"],
+        o: { channel: ["Channel for the news (default: a new #bonk-news)", "Kanal für die News (Standard: neuer #bonk-news)"] },
+    },
     help: { d: ["📖 All commands, features and how to set up the bot", "📖 Alle Befehle, Funktionen und wie du den Bot einrichtest"] },
     preset: {
         d: ["💥 Activate several trolls at once – full attack or random", "💥 Mehrere Trolls auf einmal – volle Attacke oder zufällig"],

@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, ContextMenuCommandBuilder, ApplicationCommandType, EmbedBuilder, MessageFlags, PermissionsBitField, AttachmentBuilder } = require("discord.js");
+const { ChannelType, SlashCommandBuilder, ContextMenuCommandBuilder, ApplicationCommandType, EmbedBuilder, MessageFlags, PermissionsBitField, AttachmentBuilder } = require("discord.js");
 const { MIGRATED_TO_ESELMODERATOR, migrationRedirectMessage } = require("../utils/eselModeratorMigration");
 const { COLORS, EMOJIS, FOOTERS, createLoadingEmbed, deferWithLoading } = require("../utils/designSystem");
 const { sendServerLog } = require("../utils/serverLogger");
@@ -7,6 +7,7 @@ const { parseBoolean } = require("../utils/valueParsers");
 const { version: BOT_VERSION } = require("../package.json");
 const PRICING = require("../utils/pricing");
 const { langOf, makeL } = require("../utils/i18n");
+const { runNews, maybeTip } = require("../utils/newsFollow");
 const { buildHelpEmbeds, buildHelpButtons } = require("../utils/helpPages");
 const { localizeCommands } = require("../utils/commandLocalizations");
 
@@ -109,6 +110,16 @@ const commands = [
             option.setName("role")
                 .setDescription("The role")
                 .setRequired(true)
+        ),
+    new SlashCommandBuilder()
+        .setName("news")
+        .setDescription("📰 Get Bonk news in a channel of your server")
+        .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageGuild)
+        .addChannelOption(option =>
+            option.setName("channel")
+                .setDescription("Channel for the news (default: a new #bonk-news)")
+                .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
+                .setRequired(false)
         ),
     new SlashCommandBuilder()
         .setName("help")
@@ -1001,6 +1012,10 @@ async function handleInteraction(interaction, dependencies) {
             return safeReply(interaction, { embeds: [successEmbed], flags: [MessageFlags.Ephemeral] });
         }
 
+        if (interaction.commandName === "news") {
+            return runNews(interaction, L);
+        }
+
         if (interaction.commandName === "settrollrole") {
             if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
                 const errorEmbed = new EmbedBuilder()
@@ -1029,7 +1044,9 @@ async function handleInteraction(interaction, dependencies) {
                 )
                 .setFooter({ text: configFooter })
                 .setTimestamp();
-            return safeReply(interaction, { embeds: [successEmbed], flags: [MessageFlags.Ephemeral] });
+            await safeReply(interaction, { embeds: [successEmbed], flags: [MessageFlags.Ephemeral] });
+            await maybeTip(interaction, L, { getGuildConfig, setGuildConfig });
+            return;
         }
 
         if (interaction.commandName === "elevator") {

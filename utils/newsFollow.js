@@ -48,6 +48,9 @@ async function runNews(interaction, L) {
     const me = guild.members.me || await guild.members.fetchMe();
     let channel = interaction.options.getChannel("channel");
 
+    if (channel?.id === NEWS_SOURCE_CHANNEL) {
+        return reply({ embeds: [embed(0xfee75c, L("Das ist der News-Kanal selbst", "That is the news channel itself"), L("Wähle einen anderen Kanal, in den die News geschickt werden sollen, oder lass das Feld leer.", "Pick a different channel for the news, or leave the field empty."))] });
+    }
     if (!channel) {
         channel = guild.channels.cache.find((c) => c.name === NEWS_CHANNEL_NAME && c.type === ChannelType.GuildText) || null;
         if (!channel) {
@@ -81,7 +84,7 @@ async function runNews(interaction, L) {
     try {
         await interaction.client.rest.post(Routes.channelFollowers(NEWS_SOURCE_CHANNEL), { body: { webhook_channel_id: channel.id } });
     } catch (error) {
-        console.warn(`/news: Abonnieren fehlgeschlagen auf ${guild.id}: ${error.message}`);
+        console.warn(`/news: Abonnieren fehlgeschlagen auf ${guild.id} (Zielkanal ${channel.id}, Typ ${channel.type}): ${error.message}`);
         return reply({ embeds: [embed(0xed4245, L("Das hat nicht geklappt", "That didn't work"),
             L(`Discord hat das Abonnieren abgelehnt. Du kannst den Kanal auch von Hand folgen: im Support-Server **#bonk-news** → *Folgen*.\n${SUPPORT_INVITE}`,
                 `Discord refused the follow. You can also follow it by hand: in the support server open **#bonk-news** → *Follow*.\n${SUPPORT_INVITE}`))] });

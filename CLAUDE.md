@@ -2,7 +2,7 @@
 
 **Bonk** (früher „Fahrstuhl“) ist ein kostenloser Discord-Fun-Bot für Sprachkanäle: Elevator, Ghost, Stille Post (`/mute`), Tote Leitung (`/deafen`), Mirror, Presets und Shields. Website und Dashboard: `https://txxle.de/bonk`.
 
-Der alte Name bleibt absichtlich intern: Repo `Marvin4200/Fahrstuhl`, Ordner `/opt/fahrstuhl`, Datenbank `fahrstuhl`, Container `fahrstuhl-*`, Service-IDs. Nur sichtbare Texte heißen „Bonk“.
+Der alte Name bleibt absichtlich intern: Repo `Marvin4200/bonk` (früher `Fahrstuhl`), Ordner `/opt/fahrstuhl`, Datenbank `fahrstuhl`, Container `fahrstuhl-*`, Service-IDs. Nur sichtbare Texte heißen „Bonk“.
 
 ## Aufbau
 

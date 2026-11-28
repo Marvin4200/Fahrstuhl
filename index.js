@@ -1227,12 +1227,16 @@ const {
     activeDeafTroll
 } = trollManager;
 
+// Owner-only server log on the support server (see utils/hubLog.js); set up once the bot is ready.
+let hubLog = null;
+
 client.once(Events.ClientReady, async () => {
     if (startupHandled) return;
     startupHandled = true;
 
     console.log(`✅ Logged in as ${client.user.username}`);
     trollManager.init();
+    hubLog = require("./utils/hubLog").attach(client, "Bonk");
     
     // Initialize Premium Database (singleton)
     const premiumManager = require('./utils/premiumManager');
@@ -1622,6 +1626,7 @@ client.once(Events.ClientReady, async () => {
 });
 
 client.on("guildCreate", async (guild) => {
+    hubLog?.onJoin(guild);
     await logToMaster({
         title: "🏰 Bot Added to Server",
         description: `**${guild.name}** added the bot`,
@@ -1797,6 +1802,7 @@ client.on("guildCreate", async (guild) => {
 });
 
 client.on("guildDelete", async (guild) => {
+    hubLog?.onLeave(guild);
     await logToMaster({
         title: "🏚️ Bot Removed from Server",
         description: `**${guild.name}** kicked the bot`,

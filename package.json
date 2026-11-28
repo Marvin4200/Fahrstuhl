@@ -10,7 +10,7 @@
     "start": "node index.js",
     "check": "node --check index.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "ship": "git push origin main && ssh eselbande-prod \"cd /opt/fahrstuhl && git pull --ff-only && docker compose up -d --build && docker compose ps\""
+    "ship": "git push origin main && ssh eselbande-prod \"cd /opt/fahrstuhl && git pull --ff-only && docker compose up -d --build && docker compose ps\" && node scripts/news.js"
   },
   "engines": {
     "node": ">=18.0.0"

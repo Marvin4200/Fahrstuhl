@@ -21,3 +21,7 @@ cloudflared
 .env-dashboard
 .env-dashboard
 dashboard/data/sessions/
+
+# Changelog-Webhook und letzter geposteter Commit (lokal)
+.news-webhook
+.news-last

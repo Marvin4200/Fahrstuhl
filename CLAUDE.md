@@ -34,6 +34,10 @@ Pusht `main`, auf dem Server `git pull` in `/opt/fahrstuhl` und `docker compose 
 
 Prüfen vor dem Push: `node --check` auf geänderte Bot-Dateien; Dashboard `cd web && npx next build`.
 
+## News im Support-Server
+
+`npm run ship` ruft am Ende `scripts/news.js` auf: Commits mit `News:` im Betreff (z. B. `News: Neuer Befehl /mirror`) landen als Punkte in `#bonk-news` auf dem Support-Server **Txxle Lab**. Die Webhook-URL steht in `.news-webhook` (nicht im Repo), der letzte gepostete Stand in `.news-last`. Ohne `News:`-Commit passiert nichts. Spieler sollen nur lesen, was sie merken: kurz, ohne Technik.
+
 ## Server
 
 - nginx-Snippet `/etc/nginx/snippets/fahrstuhl.conf` im txxle.de-vHost: `/bonk/` → Dashboard (127.0.0.1:3181, Pfad unverändert), `/bonk/api/health` → Bot. Die übrige Bot-API ist nicht öffentlich. `/fahrstuhl/*` leitet auf `/bonk/*` um.
